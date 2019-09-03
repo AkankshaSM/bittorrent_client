@@ -1,0 +1,12 @@
+1)Create a simple GUI window to upload a file(torrent file)
+2)Read torrent file
+3)Get file name
+4)Get list of trackers
+5)Connect to tracker
+6)Talk to tracker
+	a)Get list of peers(port number + IP)
+7)Connect to each peer to determine which chunks of packet[256KB is common] they have.
+[Store it in some data-structure]
+8)Select 3 rarest first and get data from those peers.
+9)Periodically inform tracker that client is still in the participating torrent.
+10)Use DHT(Kademlia) [used in other bittorrent] for peers
