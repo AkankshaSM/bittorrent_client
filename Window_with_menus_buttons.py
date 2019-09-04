@@ -1,10 +1,37 @@
 try:
-    #python3
-    from tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog
-except:
-    #python2
+    from tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH
+except Exception as e:
     from Tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label
     from tkFileDialog import askopenfilename as filedialog
+
+def display_all():
+    #for i in torrent_bar
+    #   display()
+    pass
+
+def display_downloading():
+    #for i in torrent_bar && downloading  < 100%
+    #   display()
+    pass
+
+def display_completed():
+    #for i in torrent_bar && downloading  == 100%
+    #   display()
+    pass
+
+def display_active():
+    #for i in torrent_bar && downloading status
+    #   display()
+    pass
+
+def display_inactive():
+    #for i in torrent_bar && downloading paused
+    #   display()
+    pass
+
+def display():
+    #display the torrent bar given in argument(pass the argument as the torrent bar)
+    pass
 
 def get_torrent_file():
     #open browser and select file
@@ -117,19 +144,22 @@ downloading = 0
 completed = 0
 active = 0
 inactive = 0
+
 frame_details = Frame(window)
 frame_details.pack(fill = Y, side = LEFT)
-All = Label(frame_details, text = "All " + str(all))
-All.pack(side = TOP)
-Downloading = Label(frame_details, text = "Downloading " + str(downloading))
-Downloading.pack(side = TOP)
-Completed = Label(frame_details, text = "Completed " + str(completed))
-Completed.pack(side = TOP)
-Active = Label(frame_details, text = "Active " + str(active))
-Active.pack(side = TOP)
-Inactive = Label(frame_details, text = "Inactive " + str(inactive))
-Inactive.pack(side = TOP)
-
+frame_details.bind("<Button>", get_torrent_file)
+frame_details.configure(background = "white")
+All = Button(frame_details, text = "All: " + str(all), command = display_all, relief = RIDGE, bg = "white", bd = 0)
+All.pack(fill = BOTH,side = TOP)
+Downloading = Button(frame_details, text = "Downloading: " + str(downloading), command = display_downloading, relief = RIDGE, bg = "white", bd = 0)
+Downloading.pack(fill = BOTH, side = TOP)
+Completed = Button(frame_details, text = "Completed: " + str(completed), command = display_completed, relief = RIDGE, bg = "white", bd = 0)
+Completed.pack(fill = BOTH, side = TOP)
+Active = Button(frame_details, text = "Active: " + str(active), command = display_active, relief = RIDGE, bg = "white", bd = 0)
+Active.pack(fill = BOTH, side = TOP)
+Inactive = Button(frame_details, text = "Inactive: " + str(inactive), command = display_inactive, relief = RIDGE, bg = "white", bd = 0)
+Inactive.pack(fill = BOTH, side = TOP)
+window.update()
 
 window.mainloop()
 
