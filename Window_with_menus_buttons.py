@@ -1,4 +1,4 @@
-from tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT
+from tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label
 def get_torrent_file():
     #open browser and select file
     pass
@@ -55,25 +55,6 @@ window.minsize(width = window_size[0], height = window_size[1])
 window.maxsize(width = window_size[0], height = window_size[1])
 window.configure(background = "white")
 
-#create frame
-frame = Frame(window)
-frame.pack()
-
-add_button = Button(frame, text = "Add Torrent File", command = get_torrent_file)
-add_button.pack(side = LEFT)
-#upload_button.place(x = window_size[0] / 2.5, y = window_size[1] / 2.5)
-
-rem_button = Button(frame, text = "Remove Torrent File", command = remove_torrent_file)
-rem_button.pack(side = LEFT)
-#rem_button.place(x = window_size[0] / 2.5, y = window_size[1] / 2.5)
-
-pause_button = Button(frame, text = "Pause", command = pause_download)
-pause_button.pack(side = LEFT)
-
-resume_button = Button(frame, text = "Resume", command = resume_download)
-resume_button.pack(side = LEFT)
-window.grid_columnconfigure(1, weight = 1)
-
 #menu
 
 menus = Menu(window)
@@ -100,8 +81,47 @@ menus.add_cascade(label = "Edit", menu = edit)
 help = Menu(menus, tearoff = 0)
 help.add_command(label = "About", command = about)
 menus.add_cascade(label = "Help", menu = help)
-
 window.config(menu = menus)
+
+#create frame_btns
+frame_btns = Frame(window)
+frame_btns.pack(side = TOP)
+
+add_button = Button(frame_btns, text = "Add Torrent File", command = get_torrent_file)
+add_button.pack(side = LEFT)
+#upload_button.place(x = window_size[0] / 2.5, y = window_size[1] / 2.5)
+
+rem_button = Button(frame_btns, text = "Remove Torrent File", command = remove_torrent_file)
+rem_button.pack(side = LEFT)
+#rem_button.place(x = window_size[0] / 2.5, y = window_size[1] / 2.5)
+
+pause_button = Button(frame_btns, text = "Pause", command = pause_download)
+pause_button.pack(side = LEFT)
+
+resume_button = Button(frame_btns, text = "Resume", command = resume_download)
+resume_button.pack(side = LEFT)
+window.grid_columnconfigure(1, weight = 1)
+
+#create frame_details
+all = 0
+downloading = 0
+completed = 0
+active = 0
+inactive = 0
+frame_details = Frame(window)
+frame_details.pack(fill = Y, side = LEFT)
+All = Label(frame_details, text = "All " + str(all))
+All.pack(side = TOP)
+Downloading = Label(frame_details, text = "Downloading " + str(downloading))
+Downloading.pack(side = TOP)
+Completed = Label(frame_details, text = "Completed " + str(completed))
+Completed.pack(side = TOP)
+Active = Label(frame_details, text = "Active " + str(active))
+Active.pack(side = TOP)
+Inactive = Label(frame_details, text = "Inactive " + str(inactive))
+Inactive.pack(side = TOP)
+
+
 window.mainloop()
 
 
