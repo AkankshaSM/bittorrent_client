@@ -1,6 +1,7 @@
+from torrent_file_reader import *
 try:
     from tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH
-except Exception as e:
+except:
     from Tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label
     from tkFileDialog import askopenfilename as filedialog
 
@@ -36,8 +37,9 @@ def display():
 def get_torrent_file():
     #open browser and select file
     window.filename = filedialog.askopenfilename(initialdir="/", title="Select file", filetypes=(("torrent files", "*.torrent"), ("all files", "*.*")))
-    print(window.filename)
-    pass
+    read_file = torrent_file_reader()
+    read_file.read(window.filename)
+
 
 def get_torrentURL_file():
     # open textbox like thing and allow user to paste(or paste automatically form clipboard
