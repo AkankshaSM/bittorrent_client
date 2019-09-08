@@ -1,5 +1,6 @@
 from bencode import bencode, bdecode
 from hashlib import sha1
+from datetime import datetime
 class torrent_file_reader:
     def __init__(self):
         self.filename = ""
@@ -41,7 +42,7 @@ class torrent_file_reader:
             print(e)
 
         try:
-            self.creation_date = file_info['creation date']
+            self.creation_date = datetime.fromtimestamp(file_info['creation date']).strftime("%B %d, %Y %I:%M%p")
         except Exception as e:
             print(e)
 
@@ -58,8 +59,7 @@ class torrent_file_reader:
             for orderedDict in file_info['info']['files']:
                 self.tot_length = self.tot_length + orderedDict['length']
         self.num_pieces = self.tot_length / self.piece_length
-        print("ok")
-        print("traker list: ", self.tracker_list, type(self.tracker_list))
+        print("tracker list: ", self.tracker_list, type(self.tracker_list))
         print("comment: ", self.comment, type(self.comment))
         print("created by: ", self.created_by, type(self.created_by))
         print("creation date: ", self.creation_date, type(self.creation_date))
