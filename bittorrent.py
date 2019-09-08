@@ -1,9 +1,11 @@
 from torrent_file_reader import *
 try:
-    from tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH
+    from tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH, messagebox
+    from hashlib import sha1
 except:
     from Tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label
     from tkFileDialog import askopenfilename as filedialog
+    import tkMessageBox as messagebox
 
 def display_all():
     #for i in torrent_bar
@@ -36,11 +38,18 @@ def display():
 
 def get_torrent_file():
     #open browser and select file
-    window.filename = filedialog.askopenfilename(initialdir="/", title="Select file", filetypes=(("torrent files", "*.torrent"), ("all files", "*.*")))
+    window.filename = filedialog.askopenfilename(initialdir="/", title="Select a .torrent file to open", filetypes=(("Torrent files", "*.torrent"), ("all files", "*.*")))
     read_file = torrent_file_reader()
-    read_file.read(window.filename)
-
-
+    try:
+        print(read_file.read(window.filename))
+        #open save where
+        alt = "right"
+        window.savePath = filedialog.askdirectory(title="Choose where to download " + read_file.name + " to:")
+        print(window.savePath)
+    except Exception as e:
+        #print("exception in bittprret file",e)
+        #display the error box
+        messagebox.showerror("Bittorrent", "Unable to load " + window.filename + ":\ntorrent is not valid bencoding!")
 def get_torrentURL_file():
     # open textbox like thing and allow user to paste(or paste automatically form clipboard
     pass

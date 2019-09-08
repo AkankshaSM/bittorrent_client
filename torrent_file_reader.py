@@ -1,11 +1,82 @@
-import bencode
+from bencode import bencode, bdecode
+from hashlib import sha1
 class torrent_file_reader:
     def __init__(self):
         self.filename = ""
+        self.tracker_list = []
+        self.comment = ""
+        self.created_by = ""
+        self.creation_date = int()  # later try None or int()
+        self.encoding = ""
+        self.name = ""  # compulsory
+        self.piece_length = int()  # compulsory
+        self.tot_length = int()  # compulsory
     def read(self, filename):
         self.filename = filename
-        print(self.filename)
         file = open(filename, "rb")
-        #print(bencode.decode(b'i1566324515e8:encoding5:UTF-84:infod6:lengthi21e'))
-        print(bencode.decode(b'i12e'))
-        print(bencode.bdecode(file.read()))
+        file_info = bdecode(file.read()) #This is a long ordered Dict in .torrent file
+
+        self.file_hash = file_info['info']['pieces']  #This is the hash of all the indivisual pieces indexed from 0 to (length/pieces-length - 1)
+
+        self.info_hash = sha1(bencode(file_info['info'])).digest()
+
+        self.tracker_list = [file_info['announce']]
+        self.name = file_info['info']['name']  # compulsory
+        self.piece_length = file_info['info']['piece length']  # compulsory
+        try:
+            for tracker in file_info['announce-list']:
+                self.tracker_list.append(tracker[0])
+            self.tracker_list = list(set(self.tracker_list)) #deleting duplicates
+        except Exception as e:
+            print(e)
+
+        try:
+            self.comment = file_info['comment']
+        except Exception as e:
+            print(e)
+
+        try:
+            self.created_by =  file_info['created by']
+        except Exception as e:
+            print(e)
+
+        try:
+            self.creation_date = file_info['creation date']
+        except Exception as e:
+            print(e)
+
+        try:
+            self.encoding = file_info['encoding']
+        except Exception as e:
+            print(e)
+
+        try:
+            self.tot_length = file_info['info']['length']
+        except Exception as e:
+            print(e)
+            self.tot_length = 0
+            for orderedDict in file_info['info']['files']:
+                self.tot_length = self.tot_length + orderedDict['length']
+        self.num_pieces = self.tot_length / self.piece_length
+        print("ok")
+        print("traker list: ", self.tracker_list, type(self.tracker_list))
+        print("comment: ", self.comment, type(self.comment))
+        print("created by: ", self.created_by, type(self.created_by))
+        print("creation date: ", self.creation_date, type(self.creation_date))
+        print("encoding: ", self.encoding, type(self.encoding))
+        print("name: ", self.name, type(self.name))
+        print("piece length: ", self.piece_length, type(self.piece_length))
+        print("Size: ", self.tot_length, type(self.tot_length))
+        print("Number of Chunks: ", self.num_pieces, type(self.num_pieces))
+        '''
+        try:
+            for a in file_info['info']['files'].item():
+                print(a)
+        except Exception as e:
+            print(e)
+        print()
+        for item in file_info['info'].items():
+            print(item)
+        '''
+        file.close()
+        return (file_info)
