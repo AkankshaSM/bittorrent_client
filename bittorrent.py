@@ -39,11 +39,12 @@ def display():
 def get_torrent_file():
     #open browser and select file
     window.filename = filedialog.askopenfilename(initialdir="/", title="Select a .torrent file to open", filetypes=(("Torrent files", "*.torrent"), ("all files", "*.*")))
+    if (window.filename == ""):
+        return
     read_file = torrent_file_reader()
     try:
         print(read_file.read(window.filename))
-        #open save where
-        alt = "right"
+        #open save to folder
         window.savePath = filedialog.askdirectory(title="Choose where to download " + read_file.name + " to:")
         print(window.savePath)
     except Exception as e:

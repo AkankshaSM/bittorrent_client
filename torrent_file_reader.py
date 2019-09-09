@@ -12,6 +12,7 @@ class torrent_file_reader:
         self.name = ""  # compulsory
         self.piece_length = int()  # compulsory
         self.tot_length = int()  # compulsory
+        self.tracker_index = 0  #To iterate tracker_index
     def read(self, filename):
         self.filename = filename
         file = open(filename, "rb")
@@ -19,7 +20,7 @@ class torrent_file_reader:
 
         self.file_hash = file_info['info']['pieces']  #This is the hash of all the indivisual pieces indexed from 0 to (length/pieces-length - 1)
 
-        self.info_hash = sha1(bencode(file_info['info'])).digest()
+        self.info_hash = sha1(bencode(file_info['info'])).digest()  #This is the hash of 'info' part in .torrent file, used to send it to a peer/tracker for checking if file exists
 
         self.tracker_list = [file_info['announce']]
         self.name = file_info['info']['name']  # compulsory
@@ -68,15 +69,6 @@ class torrent_file_reader:
         print("piece length: ", self.piece_length, type(self.piece_length))
         print("Size: ", self.tot_length, type(self.tot_length))
         print("Number of Chunks: ", self.num_pieces, type(self.num_pieces))
-        '''
-        try:
-            for a in file_info['info']['files'].item():
-                print(a)
-        except Exception as e:
-            print(e)
-        print()
-        for item in file_info['info'].items():
-            print(item)
-        '''
+
         file.close()
         return (file_info)
