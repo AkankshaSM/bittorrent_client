@@ -1,7 +1,7 @@
 *1*)Create a simple GUI window to upload a file(torrent file)
-2)Read torrent file
-3)Get file name
-4)Get list of trackers
+*2*)Read torrent file
+*3*)Get file name
+*4*)Get list of trackers
 5)Connect to tracker
 6)Talk to tracker
 	a)Get list of peers(port number + IP)

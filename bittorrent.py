@@ -1,4 +1,5 @@
 from torrent_file_reader import *
+from connection import *
 try:
     from tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH, messagebox
     from hashlib import sha1
@@ -43,9 +44,11 @@ def get_torrent_file():
         return
     read_file = torrent_file_reader()
     try:
-        print(read_file.read(window.filename))
+        read_file.read(window.filename)
         #open save to folder
         window.savePath = filedialog.askdirectory(title="Choose where to download " + read_file.name + " to:")
+        connection = Connection()
+        connection.connect_tracker(read_file.tracker_list)
         print(window.savePath)
     except Exception as e:
         #print("exception in bittprret file",e)

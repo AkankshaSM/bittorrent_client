@@ -1,6 +1,22 @@
 from bencode import bencode, bdecode
 from hashlib import sha1
 from datetime import datetime
+"""
+    This file have information of the torrent file:
+    filename        <class 'str'>
+    tracker_list    <class 'list'>
+    comment         <class 'str'>
+    created_by      <class 'str'>
+    creation_date   <class 'str'>
+    encoding        <class 'str'>
+    name            <class 'str'>
+    piece_length    <class 'int'>
+    tot_length      <class 'int'>
+    num_pieces      <class 'float'>
+    file_hash       <class 'bytes'> #This is the hash of all the indivisual pieces indexed from 0 to (length/pieces-length - 1)
+    info_hash       <class 'bytes'> #This is the hash of 'info' part in .torrent file, used to send it to a peer/tracker for checking if file exists
+    
+"""
 class torrent_file_reader:
     def __init__(self):
         self.filename = ""
@@ -12,7 +28,6 @@ class torrent_file_reader:
         self.name = ""  # compulsory
         self.piece_length = int()  # compulsory
         self.tot_length = int()  # compulsory
-        self.tracker_index = 0  #To iterate tracker_index
     def read(self, filename):
         self.filename = filename
         file = open(filename, "rb")
@@ -69,6 +84,5 @@ class torrent_file_reader:
         print("piece length: ", self.piece_length, type(self.piece_length))
         print("Size: ", self.tot_length, type(self.tot_length))
         print("Number of Chunks: ", self.num_pieces, type(self.num_pieces))
-
         file.close()
         return (file_info)
