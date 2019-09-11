@@ -1,8 +1,10 @@
 from torrent_file_reader import *
 from connection import *
 try:
-    from tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH, messagebox
+    from tkinter import messagebox, Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH, messagebox
     from hashlib import sha1
+    from PyQt5.QtWidgets import QMessageBox
+    import Dialog
 except:
     from Tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label
     from tkFileDialog import askopenfilename as filedialog
@@ -96,7 +98,7 @@ def customize_window():
 
 def about():
     #Dialog showing text and ok button
-    pass
+    messagebox.showinfo("About", "Bit Torrent Project \n Copyright A & A")
 
 window = Tk()
 window.title("Bittorrent Client")
@@ -177,23 +179,3 @@ Inactive.pack(fill = BOTH, side = TOP)
 window.update()
 
 window.mainloop()
-
-
-'''
-#creating combo box for sorting
-labelTop = tkinter.Label(window,
-                    text = "Choose your favourite month")
-labelTop.grid(column = 0, row = 0)
-
-comboExample = ttk.Combobox(window,
-                            values=[
-                                    "January",
-                                    "February",
-                                    "March",
-                                    "April"])
-print(dict(comboExample))
-comboExample.grid(column=0, row=1)
-comboExample.current(1)
-
-print(comboExample.current(), comboExample.get())
-'''
