@@ -1,0 +1,21 @@
+Events:
+Add:
+    read .torrent file
+    get list of trackers
+Start
+    connect to trackers
+    get peer list
+    connect to peers
+    get chunks
+Stop
+    disconnect to peer
+    connect to tracker saying you have stopped
+    
+Pause
+    pause the "getting chunk" process
+    disconnect from peer
+Resume
+    connect to peers
+    resume "getting chunks" from peers
+
+Actions for buttons on the screen
