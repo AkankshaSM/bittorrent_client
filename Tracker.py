@@ -1,6 +1,8 @@
 import urllib
-import socket
+from socket import *
 from struct import pack, unpack
+from numpy import uint64, uint32
+from sys import getsizeof
 class Tracker:
     def __init__(self, info_hash, peer_id, port, uploaded, left, downloaded, tracker_list, connection_id, transaction_id, event = None):
         print("in tracker const")
@@ -44,31 +46,87 @@ class Tracker:
 
     def UDP_connect(self, tracker: str):
         hostname = tracker.split(':')[1][2:]
-        port = int(tracker.split(':')[2][0:4])
-        connect_addr = (socket.gethostbyname(hostname), port)
+        try:
+            port = int(tracker.split(':')[2][0:4])
+        except:
+            port = int(tracker.split(':')[2][0:2])
+        connect_addr = (gethostbyname(hostname), port)
         print(connect_addr)
         box = self.get_connection_box()
-        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock = socket(AF_INET, SOCK_DGRAM)
         sock.sendto(box, connect_addr)
         buffer, connect_addr = sock.recvfrom(1048)
         print(buffer)
         if(self.verify_box_connection(buffer)): #if True continue else return None
-            #self.UDP_announce()
-            print("Nice")
+            box = self.get_announce_box()
+            sock.sendto(box, connect_addr)
+            data, connect_addr = sock.recvfrom(1048)
+            print(data)
+            sock.close()
+            if not (self.verify_box_announce(data)):
+                print("Couldn't verify the UDP box announce")
+                return ""
         else:
+            print("Couldn't verify the UDP box connection")
             return ""
-        return
+        return data
 
     def get_connection_box(self):
-        box = pack("!q", self._connection_id)  #"!" => Network Big Endian, "q" => long long (8 byte), "i" => int (4 bytes)
-        box += pack("!i", 0)
-        box += pack("!i", self._transaction_id)
+        #box = pack(">QII", self._connection_id, 0, self._transaction_id)  #">" => Network Big Endian, "Q" => unsigned long long (8 byte), "I" => unsigned int (4 bytes)
+        box = pack(">Q", self._connection_id)
+        box += pack(">I", 0)
+        box += pack(">I", self._transaction_id)
+        print("Size of box with >QII should be 16", getsizeof(box), type(box))
         return box
 
     def verify_box_connection(self, buffer):
-        packet = unpack("!iiq", buffer)
-        if(packet[0] == 0 and packet[1] == self._transaction_id):
-            self._connection_id_new = packet[2]
+        print("Size of buffer: ", getsizeof(buffer))
+        print("buffer type:", type(buffer))
+        packet = unpack(">IIQ", buffer)
+        print(packet)
+        if(int(packet[0]) == 0 and uint32(packet[1]) == self._transaction_id):
+            self._connection_id_new = uint64(packet[2])
+            return True
+        else:
+            return False
+
+    def get_announce_box(self):
+        try:
+            box = pack(">Q", self._connection_id_new)
+            box += pack(">I", 1) #action:: 0: none; 1: completed; 2: started; 3: stopped
+            box += pack(">I", self._transaction_id)
+            box += pack(">20s", self._info_hash)
+            box += pack(">20s", self._peer_id)
+            box += pack(">Q", self._downloaded)
+            box += pack(">Q", self._left)
+            box += pack(">Q", self._uploaded)
+            box += pack(">I", 2) #event:: 0: none; 1: completed; 2: started; 3: stopped
+            box += pack(">I", 0) #0 means uthe tracker will use IP of the sender of this UDP packet
+            box += pack(">I", 0) #key
+            box += pack(">I", 50) #num_want; -1 for default
+            box += pack(">H", 9999)
+            print("Size of box with >QII20s20sQQQIIIIH should be 114", getsizeof(box), type(box))
+        except Exception as e:
+            print("109",e)
+        return box
+
+    def verify_box_announce(self, buffer):
+        try:
+            buf_size = getsizeof(buffer)
+            print(buf_size)
+            size = buf_size
+            group_size = 6 #IH:(IP:Port) (4 + 8 = 6) bytes
+            size -= 53 # >IIIII (33 + 4 + 4 + 4 + 4 + 4 = 53) bytes
+            format_str = ">IIIII"
+            while size >= group_size:
+                format_str += "IH"
+                size -= group_size
+            print(format_str)
+            rocket = unpack(format_str, buffer)
+            print(rocket)
+        except Exception as e:
+            print(e)
+        if(int(rocket[0]) == 1 and uint32(rocket[1]) == self._transaction_id):
             return True
         else:
             return False

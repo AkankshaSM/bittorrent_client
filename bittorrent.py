@@ -41,7 +41,6 @@ def display():
     pass
 
 def start():
-    print("inside start bittorrent")
     conn = connection()
     event = "started"
     conn.start(torrent_reader, event)
@@ -58,8 +57,6 @@ def get_torrent_file():
         window.savePath = filedialog.askdirectory(title="Choose where to download " + torrent_reader.name + " to:")
         if (window.savePath == ""):
             return
-        #connection = Connection()
-        #connection.connect_tracker(torrent_reader.tracker_list)
         print(window.savePath)
         try:
             start()
