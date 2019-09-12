@@ -26,9 +26,8 @@ class Tracker:
         return params
 
     def generate_url(self, tracker: str) -> str:
-        tracker_params = tracker.get_dict()
+        tracker_params = self.get_dict()
         url = "{}?{}".format(tracker, urllib.parse.urlencode(tracker_params))
-        print(url)
         return url
 
     def stopped(self):

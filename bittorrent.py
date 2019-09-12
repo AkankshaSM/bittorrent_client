@@ -1,12 +1,10 @@
-
 from torrent_file_reader import *
 from connection import connection
 try:
     from tkinter import messagebox, Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH, messagebox
     from hashlib import sha1
-    from PyQt5.QtWidgets import QMessageBox
-    import Dialog
-
+    #from PyQt5.QtWidgets import QMessageBox
+    #import Dialog
 except:
     from Tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label
     from tkFileDialog import askopenfilename as filedialog

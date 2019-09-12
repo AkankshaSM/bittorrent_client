@@ -16,6 +16,15 @@ class connection:
         for tracker in torrent_reader.tracker_list:
             try:
                 url = t.generate_url(tracker)
+                if "http" in url:
+                    print(url)
+                    #http_connection
+                elif "udp" in url:
+                    print(url)
+                    #udp connection
+                else:
+                    continue
+                break;
             except Exception as e:
                 print(e)
                 continue
