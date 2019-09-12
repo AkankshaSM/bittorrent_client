@@ -19,3 +19,6 @@ Resume
     resume "getting chunks" from peers
 
 Actions for buttons on the screen
+
+get_torrent_file() and stop() are the only functions will call -> start()
+start() -> connect to trackers
