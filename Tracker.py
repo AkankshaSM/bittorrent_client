@@ -1,19 +1,8 @@
 import urllib
-from threading import Thread
-class Tracker:
-    _EVENT_STARTED = 'started'
-    _EVENT_COMPLETED = 'completed'
-    _EVENT_EMPTY = ''
-    _EVENT_STOPPED = 'stopped'
 
-    _NEXT_EVENTS = {
-        None: {_EVENT_STARTED},
-        _EVENT_STARTED: {_EVENT_EMPTY, _EVENT_COMPLETED, _EVENT_STOPPED},
-        _EVENT_EMPTY: {_EVENT_EMPTY, _EVENT_COMPLETED, _EVENT_STOPPED},
-        _EVENT_COMPLETED: {_EVENT_STOPPED},
-        _EVENT_STOPPED: {}
-    }
-    def __init__(self, info_hash, peer_id, port, uploaded, left, downloaded, event = None):
+class Tracker:
+    def __init__(self, info_hash, peer_id, port, uploaded, left, downloaded, tracker_list, event = None):
+        print("in tracker const")
         self._info_hash = info_hash
         self._peer_id = peer_id
         self._port = port
@@ -39,6 +28,7 @@ class Tracker:
     def generate_url(self, tracker: str) -> str:
         tracker_params = tracker.get_dict()
         url = "{}?{}".format(tracker, urllib.parse.urlencode(tracker_params))
+        print(url)
         return url
 
     def stopped(self):
