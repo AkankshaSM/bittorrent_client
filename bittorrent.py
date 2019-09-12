@@ -53,6 +53,7 @@ def get_torrent_file():
         return
     try:
         torrent_reader.read(window.filename)
+        label1 = Label(window, text=window.filename, font="Times 12").place(x=100, y=50)
         #open save to folder
         window.savePath = filedialog.askdirectory(title="Choose where to download " + torrent_reader.name + " to:")
         if (window.savePath == ""):
@@ -89,6 +90,14 @@ def select_all_torrent():
 
 def deselect_all_torrent():
     #deselect all selected torrent
+    pass
+
+def start_download():
+    #resume selected torrent downloading file
+    pass
+
+def stop_download():
+    #resume selected torrent downloading file
     pass
 
 def pause_all_download():
@@ -168,6 +177,13 @@ pause_button.pack(side = LEFT)
 
 resume_button = Button(frame_btns, text = "Resume", command = resume_download)
 resume_button.pack(side = LEFT)
+
+start_button = Button(frame_btns, text = "Start", command = start_download)
+start_button.pack(side = LEFT)
+
+stop_button = Button(frame_btns, text = "Stop", command = stop_download)
+stop_button.pack(side = LEFT)
+
 window.grid_columnconfigure(1, weight = 1)
 
 #create frame_details
@@ -194,23 +210,3 @@ Inactive.pack(fill = BOTH, side = TOP)
 window.update()
 
 window.mainloop()
-
-
-'''
-#creating combo box for sorting
-labelTop = tkinter.Label(window,
-                    text = "Choose your favourite month")
-labelTop.grid(column = 0, row = 0)
-
-comboExample = ttk.Combobox(window,
-                            values=[
-                                    "January",
-                                    "February",
-                                    "March",
-                                    "April"])
-print(dict(comboExample))
-comboExample.grid(column=0, row=1)
-comboExample.current(1)
-
-print(comboExample.current(), comboExample.get())
-'''
