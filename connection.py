@@ -1,15 +1,16 @@
 from Tracker import *
+from urllib.request import urlopen, Request
 class connection:
 
     def __init__(self):
         pass
 
-    def start(self, torrent_reader, event):
-        self.peer_id = "APPLE"
+    def start(self, torrent_reader, event, uploaded = 0, downloaded = 0):
+        self.peer_id = "APPLEAPPLEAPPLEAPPLE"
         self.port = 6881     #RANGE IS 6881 TO 6889
         self.left = 100
-        self.uploaded = 0
-        self.downloaded = 0
+        self.uploaded = uploaded
+        self.downloaded = downloaded
         self.event = event
         t = Tracker(torrent_reader.info_hash, self.peer_id, self.port, self.uploaded, self.left, self.downloaded, torrent_reader.tracker_list, self.event)
         print("start in connection after t")
@@ -18,7 +19,11 @@ class connection:
                 url = t.generate_url(tracker)
                 if "http" in url:
                     print(url)
-                    #http_connection
+                    req = Request(url)
+                    with urlopen(req) as response:
+                        html = response.read()
+                        print(html)
+                #http_connection
                 elif "udp" in url:
                     print(url)
                     #udp connection

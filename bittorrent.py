@@ -43,7 +43,7 @@ def display():
 def start():
     print("inside start bittorrent")
     conn = connection()
-    event = "STARTED"
+    event = "started"
     conn.start(torrent_reader, event)
 
 def get_torrent_file():
