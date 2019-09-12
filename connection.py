@@ -1,39 +1,28 @@
-"""
-    This file have information of the torrent file:
-    tracker_index   0   <class 'int'> #To iterate tracker_index
-"""
-class Connection:
+from Tracker import *
+class connection:
+
     def __init__(self):
-        self.tracker_index = 0  # To iterate tracker_index
-        self.connection = False #To know if connection is established or not
-    def connect_tracker(self, tracker_list):
-        for tracker in tracker_list:
-            if "http" in tracker:
-                print(tracker)
-                serverHostName = tracker.split(":")[1]
-                print(serverHostName)
-                #connect to the tracker
-                #if connection is successful
-                #   then, self.connection = True
-                #else
-                #   self.connection = false
-            elif "udp" in tracker:
-                print(tracker)
-                # connect to the tracker
-                # if connection is successful
-                #   then, self.connection = True
-                # else
-                #   self.connection = false
-            else:
-                #self.tracker_index += 1
+        pass
+
+    def start(self, torrent_reader, event):
+        self.peer_id = "APPLE"
+        self.port = 6881     #RANGE IS 6881 TO 6889
+        self.left = 100
+        self.uploaded = 0
+        self.downloaded = 0
+        self.event = event
+        t = Tracker(torrent_reader.info_hash, self.peer_id, self.port, self.uploaded, self.left, self.downloaded, torrent_reader.tracker_list, self.event)
+        print("start in connection after t")
+        for tracker in torrent_reader.tracker_list:
+            try:
+                url = t.generate_url(tracker)
+            except Exception as e:
+                print(e)
                 continue
-            if self.connection == True:
-                print("True")
-                #Send info_hash
-                #send
-            if self.connection == False:
-                #self.tracker_index += 1
-                continue
-"""
-Or may be use aiohttp library
-"""
+
+    def half_way(self):
+        pass
+    def seeding(self):
+        pass
+    def stop(self):
+        pass
