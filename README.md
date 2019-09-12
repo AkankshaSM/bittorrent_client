@@ -2,3 +2,4 @@
 Aim is to build a GUI based bittorrent client using Python.
 Dependicies:
 pip install bencode.py
+pip install numpy
