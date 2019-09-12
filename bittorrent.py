@@ -1,15 +1,18 @@
+
 from torrent_file_reader import *
-from connection import *
+from connection import connection
 try:
     from tkinter import messagebox, Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH, messagebox
     from hashlib import sha1
     from PyQt5.QtWidgets import QMessageBox
     import Dialog
+
 except:
     from Tkinter import Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label
     from tkFileDialog import askopenfilename as filedialog
     import tkMessageBox as messagebox
 
+torrent_reader = torrent_file_reader()
 def display_all():
     #for i in torrent_bar
     #   display()
@@ -39,23 +42,37 @@ def display():
     #display the torrent bar given in argument(pass the argument as the torrent bar)
     pass
 
+def start():
+    print("inside start bittorrent")
+    conn = connection()
+    event = "STARTED"
+    conn.start(torrent_reader, event)
+
 def get_torrent_file():
     #open browser and select file
     window.filename = filedialog.askopenfilename(initialdir="/", title="Select a .torrent file to open", filetypes=(("Torrent files", "*.torrent"), ("all files", "*.*")))
     if (window.filename == ""):
         return
-    read_file = torrent_file_reader()
     try:
-        read_file.read(window.filename)
+        torrent_reader.read(window.filename)
         #open save to folder
-        window.savePath = filedialog.askdirectory(title="Choose where to download " + read_file.name + " to:")
-        connection = Connection()
-        connection.connect_tracker(read_file.tracker_list)
+        window.savePath = filedialog.askdirectory(title="Choose where to download " + torrent_reader.name + " to:")
+        if (window.savePath == ""):
+            return
+        #connection = Connection()
+        #connection.connect_tracker(torrent_reader.tracker_list)
         print(window.savePath)
+        try:
+            start()
+        except Exception as e:
+            print("helloooooooo")
+            print(e)
+
     except Exception as e:
         #print("exception in bittprret file",e)
         #display the error box
         messagebox.showerror("Bittorrent", "Unable to load " + window.filename + ":\ntorrent is not valid bencoding!")
+
 def get_torrentURL_file():
     # open textbox like thing and allow user to paste(or paste automatically form clipboard
     pass
@@ -179,3 +196,23 @@ Inactive.pack(fill = BOTH, side = TOP)
 window.update()
 
 window.mainloop()
+
+
+'''
+#creating combo box for sorting
+labelTop = tkinter.Label(window,
+                    text = "Choose your favourite month")
+labelTop.grid(column = 0, row = 0)
+
+comboExample = ttk.Combobox(window,
+                            values=[
+                                    "January",
+                                    "February",
+                                    "March",
+                                    "April"])
+print(dict(comboExample))
+comboExample.grid(column=0, row=1)
+comboExample.current(1)
+
+print(comboExample.current(), comboExample.get())
+'''
