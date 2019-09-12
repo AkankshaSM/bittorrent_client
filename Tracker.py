@@ -66,13 +66,12 @@ class Tracker:
         return box
 
     def verify_box_connection(self, buffer):
-        '''
-        print(unpack("!qq", buffer))
-        print(self._transaction_id)
-        if(unpack("!qq", buffer)[0] >= 16):
-            print("good")
-        return True
-        '''
+        packet = unpack("!iiq", buffer)
+        if(packet[0] == 0 and packet[1] == self._transaction_id):
+            self._connection_id_new = packet[2]
+            return True
+        else:
+            return False
 
     def stopped(self):
         pass
