@@ -1,5 +1,6 @@
-import urllib
+from urllib.parse import urlencode
 from socket import *
+from bencode import bencode, bdecode
 from struct import pack, unpack
 from numpy import uint64, uint32
 from sys import getsizeof
@@ -39,9 +40,29 @@ class Tracker:
         }
         return params
 
+    def generate_HTTP_peer_list(self, http_seg) -> list:
+        try:
+            http_seg = bdecode(http_seg)
+        except Exception as e:
+            print("http_seg not bencoded; Mightbe html format", e)
+            return []
+        self.seeders = http_seg['complete']
+        self.leechers = http_seg['incomplete']
+        self.interval = http_seg['interval']
+        b_peers = http_seg['peers']
+        size = getsizeof(b_peers)
+        format_str = self.create_format_str(">", size)
+        try:
+            segment = unpack(format_str[0], b_peers)
+            self.peer_list = self.get_peer_list(0, format_str[1], segment)
+        except Exception as e:
+            print("unable to unpack peers ", e)
+            return []
+        return self.peer_list
+
     def generate_HTTPurl(self, tracker: str) -> str:
         tracker_params = self.get_HTTPdict()
-        url = "{}?{}".format(tracker, urllib.parse.urlencode(tracker_params))
+        url = "{}?{}".format(tracker, urlencode(tracker_params))
         return url
 
     def UDP_connect(self, tracker: str) -> list:
@@ -111,17 +132,10 @@ class Tracker:
         return box
 
     def verify_box_announce(self, buffer):
-        size = getsizeof(buffer)
-        group_size = 6 #IH:(IP:Port) (4 + 2 = 6) bytes
-        size -= 53 # >IIIII (33 + 4 + 4 + 4 + 4 + 4 = 53) bytes
-        format_str = ">IIIII"
-        counter = 0
-        while size >= group_size:
-            counter += 1
-            format_str += "BBBBH"
-            size -= group_size
+        size = getsizeof(buffer) - 20
+        format_str = self.create_format_str(">IIIII", size)
         try:
-            segment = unpack(format_str, buffer)
+            segment = unpack(format_str[0], buffer)
         except Exception as e:
             print("124", e)
             return False
@@ -132,21 +146,34 @@ class Tracker:
             self.seeders = segment[4]
             if (self.leechers == 0 and self.seeders == 0):
                 return False
-            self.peer_list = []
-            i = 5
-            while (counter > 0):
-                ip = str(segment[i]) + "." + str(segment[i + 1]) + "." + str(segment[i + 2]) + "." + str(
-                    segment[i + 3])
-                port = segment[i + 4]
-                # item = ip + ":" + str(port)
-                self.peer_list.append(ip)
-                self.peer_list.append(str(port))
-                counter -= 1
-                i += 5
-            print("peer list = ", self.peer_list)
+            self.peer_list = self.get_peer_list(5, format_str[1], segment)
             return True
         else:
             return False
+
+    def create_format_str(self, format_str: str, size: int) -> tuple:
+        group_str = "BBBBH"
+        group_size = 6 #IH:(IP:Port) (4 + 2 = 6) bytes
+        size -= 33
+        counter = 0
+        while size >= group_size:
+            counter += 1
+            format_str += group_str
+            size -= group_size
+        return (format_str, counter)
+
+    def get_peer_list(self, i: int, num_peers: int, segment: tuple) -> []:
+        peer_list = []
+        while (num_peers > 0):
+            ip = str(segment[i]) + "." + str(segment[i + 1]) + "." + str(segment[i + 2]) + "." + str(
+                segment[i + 3])
+            port = segment[i + 4]
+            # item = ip + ":" + str(port)
+            peer_list.append(ip)
+            peer_list.append(port) #######################
+            num_peers -= 1
+            i += 5
+        return peer_list
 
     def stopped(self):
         pass

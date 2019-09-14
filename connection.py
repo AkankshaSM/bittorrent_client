@@ -25,8 +25,9 @@ class connection:
                     print(url)
                     req = Request(url)
                     with urlopen(req) as response:
-                        peer_list = response.read()
-                        print(peer_list)
+                        bhtml = response.read()
+                    peer_list = t.generate_HTTP_peer_list(bhtml)
+                    print(peer_list)
                 #http_connection
                 elif "udp" in tracker:
                     print(tracker)
