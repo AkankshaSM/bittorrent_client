@@ -25,16 +25,20 @@ class connection:
                     print(url)
                     req = Request(url)
                     with urlopen(req) as response:
-                        html = response.read()
-                        print(html)
+                        peer_list = response.read()
+                        print(peer_list)
                 #http_connection
                 elif "udp" in tracker:
                     print(tracker)
-                    html = t.UDP_connect(tracker)
-                    print(html)
+                    peer_list = t.UDP_connect(tracker)
+                    print(peer_list)
                     #udp connection
                 else:
                     continue
+                if(len(peer_list) == 0):
+                    continue
+                else:
+                    break
             except Exception as e:
                 print(e)
                 continue

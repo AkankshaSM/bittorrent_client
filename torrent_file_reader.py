@@ -28,7 +28,7 @@ class torrent_file_reader:
         self.name = ""  # compulsory
         self.piece_length = int()  # compulsory
         self.tot_length = int()  # compulsory
-    def read(self, filename):
+    def read_info(self, filename):
         self.filename = filename
         file = open(filename, "rb")
         file_info = bdecode(file.read()) #This is a long ordered Dict in .torrent file

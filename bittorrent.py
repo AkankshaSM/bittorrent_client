@@ -51,7 +51,7 @@ def get_torrent_file():
     if (window.filename == ""):
         return
     try:
-        torrent_reader.read(window.filename)
+        torrent_reader.read_info(window.filename)
         label1 = Label(window, text=window.filename, font="Times 12").place(x=100, y=50)
         #open save to folder
         window.savePath = filedialog.askdirectory(title="Choose where to download " + torrent_reader.name + " to:")
