@@ -29,7 +29,7 @@ class Tracker:
             'compact': 1
         }
         return params
-
+    #Unnecessary method
     def get_UDPdict(self):
         # event can be started, stopped or completed
         params = {
@@ -56,7 +56,7 @@ class Tracker:
         sock = socket(AF_INET, SOCK_DGRAM)
         sock.sendto(box, connect_addr)
         buffer, connect_addr = sock.recvfrom(1048)
-        print(buffer)
+        print("buffer", buffer)
         if(self.verify_box_connection(buffer)): #if True continue else return None
             box = self.get_announce_box()
             sock.sendto(box, connect_addr)
@@ -80,9 +80,11 @@ class Tracker:
         return box
 
     def verify_box_connection(self, buffer):
-        print("Size of buffer: ", getsizeof(buffer))
-        print("buffer type:", type(buffer))
-        packet = unpack(">IIQ", buffer)
+        try:
+            packet = unpack(">IIQ", buffer)
+        except Exception as e:
+            print(e)
+            return False
         print(packet)
         if(int(packet[0]) == 0 and uint32(packet[1]) == self._transaction_id):
             self._connection_id_new = uint64(packet[2])
@@ -105,9 +107,8 @@ class Tracker:
             box += pack(">I", 0) #key
             box += pack(">I", 50) #num_want; -1 for default
             box += pack(">H", 9999)
-            print("Size of box with >QII20s20sQQQIIIIH should be 114", getsizeof(box), type(box))
         except Exception as e:
-            print("109",e)
+            print("111",e)
         return box
 
     def verify_box_announce(self, buffer):
@@ -115,18 +116,18 @@ class Tracker:
             buf_size = getsizeof(buffer)
             print(buf_size)
             size = buf_size
-            group_size = 6 #IH:(IP:Port) (4 + 8 = 6) bytes
+            group_size = 6 #IH:(IP:Port) (4 + 2 = 6) bytes
             size -= 53 # >IIIII (33 + 4 + 4 + 4 + 4 + 4 = 53) bytes
             format_str = ">IIIII"
             while size >= group_size:
-                format_str += "IH"
+                format_str += "BBBBH"
                 size -= group_size
             print(format_str)
-            rocket = unpack(format_str, buffer)
-            print(rocket)
+            segment = unpack(format_str, buffer)
+            print(segment)
         except Exception as e:
             print(e)
-        if(int(rocket[0]) == 1 and uint32(rocket[1]) == self._transaction_id):
+        if(int(segment[0]) == 1 and uint32(segment[1]) == self._transaction_id):
             return True
         else:
             return False

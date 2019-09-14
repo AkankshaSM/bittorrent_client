@@ -6,7 +6,7 @@ class connection:
 
     def __init__(self):
         pass
-
+    #Later use uploaded and downloaded variables from peer.py
     def start(self, torrent_reader, event, uploaded = 0, downloaded = 0):
         self.peer_id = b"APPLEAPPLEAPPLEAPPLE"
         self.port = 6881     #RANGE IS 6881 TO 6889
