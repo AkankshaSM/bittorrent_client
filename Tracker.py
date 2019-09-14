@@ -119,18 +119,38 @@ class Tracker:
             group_size = 6 #IH:(IP:Port) (4 + 2 = 6) bytes
             size -= 53 # >IIIII (33 + 4 + 4 + 4 + 4 + 4 = 53) bytes
             format_str = ">IIIII"
+            counter = 0
+            segment = ()
             while size >= group_size:
+                counter += 1
                 format_str += "BBBBH"
                 size -= group_size
             print(format_str)
             segment = unpack(format_str, buffer)
-            print(segment)
+            print(type(segment))
         except Exception as e:
             print(e)
         if(int(segment[0]) == 1 and uint32(segment[1]) == self._transaction_id):
+            self.interval = segment[2]
+            self.leechers = segment[3]
+            self.seeders = segment[4]
+            if(self.leechers == 0 and self.seeders == 0):
+                return False
+            self.peer_list = []
+            i = 5
+            while(counter > 0):
+                ip = segment[i] + "." + segment[i + 1] + "." + segment[i + 2] + "." + segment[i + 3]
+                print(ip)
+                port = segment[i + 4]
+                #item = ip + ":" + str(port)
+                self.peer_list.append(ip)
+                self.peer_list.append(str(port))
+                counter -= 1
+                print("peer list = ", self.peer_list)
             return True
         else:
             return False
+        return False
 
     def stopped(self):
         pass
