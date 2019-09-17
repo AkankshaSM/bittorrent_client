@@ -1,6 +1,7 @@
 https://wiki.theory.org/index.php/BitTorrentSpecification
 https://www.morehawes.co.uk/the-bittorrent-protocol
 https://allenkim67.github.io/programming/2016/05/04/how-to-make-your-own-bittorrent-client.html#udp-tracker-protocol-and-message-format
+https://github.com/qbittorrent/qBittorrent/tree/master/src/base/bittorrent
 UDP conection:
 https://allenkim67.github.io/programming/2016/05/04/how-to-make-your-own-bittorrent-client.html#udp-tracker-protocol-and-message-format
 http://xbtt.sourceforge.net/udp_tracker_protocol.html

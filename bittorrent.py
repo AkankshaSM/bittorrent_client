@@ -175,7 +175,7 @@ pause_button.pack(side = LEFT)
 resume_button = Button(frame_btns, text = "Resume", command = resume_download)
 resume_button.pack(side = LEFT)
 
-start_button = Button(frame_btns, text = "Start", command = start_download)
+start_button = Button(frame_btns, text = "Start", command = start)
 start_button.pack(side = LEFT)
 
 stop_button = Button(frame_btns, text = "Stop", command = stop_download)

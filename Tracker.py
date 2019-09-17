@@ -101,6 +101,8 @@ class Tracker:
         box = pack(">Q", self._connection_id)
         box += pack(">I", 0)
         box += pack(">I", self._transaction_id)
+        print("Type of connection box is: ", type(box))
+        print("box:", box)
         return box
 
     def verify_box_connection(self, buffer) -> bool:
