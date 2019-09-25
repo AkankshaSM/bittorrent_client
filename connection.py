@@ -5,12 +5,12 @@ from random import random
 from numpy import uint64, uint32
 class connection:
 
-    def __init__(self):
-        self.peer_id = b"APPLEAPPLEAPPLEAPPLE"
+    def __init__(self, peer_id):
+        self.peer_id = peer_id
         self.peer_list = []
     #Later use uploaded and downloaded variables from peer.py
-    def start(self, torrent_reader, event, uploaded = 0, downloaded = 0):
-        self.port = 6881     #RANGE IS 6881 TO 6889
+    def start(self, torrent_reader, event, torrent, uploaded = 0, downloaded = 0) -> list:
+        self.port = 6882     #RANGE IS 6881 TO 6889
         self.left = 100
         self.uploaded = uploaded
         self.downloaded = downloaded
@@ -27,27 +27,26 @@ class connection:
                     req = Request(url)
                     with urlopen(req) as response:
                         bhtml = response.read()
-                    self.peer_list = t.generate_HTTP_peer_list(bhtml)
+                    #joining the lists
+                    self.peer_list.extend(t.generate_HTTP_peer_list(bhtml))
                     print(self.peer_list)
                 #http_connection
                 elif "udp" in tracker:
                     print(tracker)
-                    self.peer_list = t.UDP_connect(tracker)
+                    self.peer_list.extend(t.UDP_connect(tracker))
                     print("peer list:", self.peer_list)
                     #udp connection
                 else:
                     continue
-                if(len(self.peer_list) == 0):
-                    continue
-                else:
-                    break
             except Exception as e:
                 print(e)
                 continue
         if(len(self.peer_list) == 0):
             print("Sorry, could not get peer list")
-            return
-        p = Peer(self.peer_list, torrent_reader.info_hash, self.peer_id)
+            return []
+        else:
+            return self.peer_list
+        #p = Peer(self.peer_list, torrent_reader.info_hash, self.peer_id)
     def half_way(self):
         pass
     def seeding(self):

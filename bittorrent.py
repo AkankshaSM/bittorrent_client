@@ -1,7 +1,9 @@
 from torrent_file_reader import *
 from connection import connection
+from peerManager import *
 try:
-    from tkinter import messagebox, Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH, messagebox
+    from tkinter import messagebox, Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH, messagebox, HORIZONTAL
+    from progressbar import ProgressBar
     from hashlib import sha1
     #from PyQt5.QtWidgets import QMessageBox
     #import Dialog
@@ -11,6 +13,10 @@ except:
     import tkMessageBox as messagebox
 
 torrent_reader = torrent_file_reader()
+#associative array/dictonary of progressbars of the particular torrent file
+torrent = {}
+peer_list = []
+peer_id = b"APPLEAPPLEAPPLEAPPLE"
 def display_all():
     #for i in torrent_bar
     #   display()
@@ -36,30 +42,37 @@ def display_inactive():
     #   display()
     pass
 
+
 def display():
     #display the torrent bar given in argument(pass the argument as the torrent bar)
     pass
 
-def start():
-    conn = connection()
+
+def start(This_torrent):
+    conn = connection(peer_id)
     event = "started"
-    conn.start(torrent_reader, event)
+    peer_list.extend(conn.start(torrent_reader, event, This_torrent))
+    start_download(peer_list, This_torrent)
 
 def get_torrent_file():
     #open browser and select file
     window.filename = filedialog.askopenfilename(initialdir="/", title="Select a .torrent file to open", filetypes=(("Torrent files", "*.torrent"), ("all files", "*.*")))
-    if (window.filename == ""):
+    if window.filename == "" :
         return
     try:
         torrent_reader.read_info(window.filename)
+        try:
+            torrent[torrent_reader.name] = ProgressBar(range(100))
+        except Exception as e:
+            print(e)
         label1 = Label(window, text=window.filename, font="Times 12").place(x=100, y=50)
         #open save to folder
         window.savePath = filedialog.askdirectory(title="Choose where to download " + torrent_reader.name + " to:")
-        if (window.savePath == ""):
+        if window.savePath == "" :
             return
         print(window.savePath)
         try:
-            start()
+            start(torrent[torrent_reader.name])
         except Exception as e:
             print("helloooooooo")
             print(e)
@@ -89,9 +102,10 @@ def deselect_all_torrent():
     #deselect all selected torrent
     pass
 
-def start_download():
+def start_download(peer_list, torrent):
     #resume selected torrent downloading file
-    pass
+    peer = peerManager(peer_list, torrent_reader.info_hash, peer_id, torrent)
+
 
 def stop_download():
     #resume selected torrent downloading file
