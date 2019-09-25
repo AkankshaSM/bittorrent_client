@@ -11,3 +11,4 @@
 9)Periodically inform tracker that client is still in the participating torrent.
 10)Use DHT(Kademlia) [used in other bittorrent] for peers
 11)Use Icons in the side bar(All, downloading,completed...)
+12)Slay tree in tracker implemention
