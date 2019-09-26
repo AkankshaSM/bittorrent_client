@@ -16,7 +16,7 @@ torrent_reader = torrent_file_reader()
 #associative array/dictonary of progressbars of the particular torrent file
 torrent = {}
 peer_list = []
-peer_id = b"APPLEAPPLEAPPLEAPPLE"
+peer_id = b"APPLEAPPLEAPPLEPPLEA"
 def display_all():
     #for i in torrent_bar
     #   display()
@@ -102,9 +102,9 @@ def deselect_all_torrent():
     #deselect all selected torrent
     pass
 
-def start_download(peer_list, torrent):
+def start_download(peer_list, This_torrent):
     #resume selected torrent downloading file
-    peer = peerManager(peer_list, torrent_reader.info_hash, peer_id, torrent)
+    peer = peerManager(peer_list, torrent_reader.info_hash, peer_id, torrent_reader.num_pieces, This_torrent)
 
 
 def stop_download():

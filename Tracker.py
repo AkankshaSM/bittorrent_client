@@ -36,7 +36,7 @@ class Tracker:
         params = {
             'connection_id': self._connection_id,
             'action': 0, #0 for connect
-            'transaction_id': self._transaction_id,
+            'transaction_id': self._transaction_id
         }
         return params
 
@@ -97,7 +97,7 @@ class Tracker:
             return []
 
     def get_connection_box(self):
-        #box = pack(">QII", self._connection_id, 0, self._transaction_id)  #">" => Network Big Endian, "Q" => unsigned long long (8 byte), "I" => unsigned int (4 bytes)
+        #box = pack(">QII", self._connection_id, 0, self._transaction_id)  #">" => Network Big Endian size = (33 byte), "Q" => unsigned long long (8 byte), "I" => unsigned int (4 bytes)
         box = pack(">Q", self._connection_id)
         box += pack(">I", 0)
         box += pack(">I", self._transaction_id)
