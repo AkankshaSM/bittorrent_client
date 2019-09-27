@@ -1,33 +1,33 @@
+from peer_info import *
 from struct import pack, unpack
 import sys
-handshake_format = ">B19sQ20s20s"
 bitfield_format = ">LB"
+
 def make_bitfield_format(size):
     size -= 33 #size of >
     size -= 5
 
-def make_handshake(info_hash, peer_id):
-    pstrlen = 19
-    pstr = b"BitTorrent protocol"
-    reserved = 0
+def make_handshake(information_bucket):
     # peer_id is already in bytes
-    message = pack(handshake_format, pstrlen, pstr, reserved, info_hash, peer_id)
-    #print("Message:", message)
-    #print("decoded message3:", unpack(handshake_format, message))
+    message = pack(information_bucket.handshake_format, information_bucket.pstrlen, information_bucket.pstr, information_bucket.reserved, information_bucket.info_hash, information_bucket.peer_id)
+    print(unpack(information_bucket.handshake_format, message))
     return message
 
+def check_handshake(message, information_bucket):
+    if(message[0] == information_bucket.pstrlen and message[1] == information_bucket.pstr and message[2] == information_bucket.reserved and message[3] == information_bucket.info_hash):
+        information_bucket.opponent_peer_id = message[4]
+        return 1
+    else:
+        return 0
 
 def handshake(soc, info_hash, peer_id, num_pieces):
-    global handshake_format
-    h = handshake_format
-    handshake = make_handshake(info_hash, peer_id)
+    information_bucket = peer_info(info_hash, peer_id, num_pieces)
+    handshake = make_handshake(information_bucket)
     try:
         soc.send(handshake)
-        print(soc, "Handshaking sent")
         shake = soc.recv(2048)
-        print(soc, "shake: ", shake)
         length = sys.getsizeof(shake)
-        print(soc, "shake type", length)
+        print(soc, "shake type", length, "shake: ", shake)
         '''#cases:
             #101:       Handshake
             #106:       Handshake+Bitfield_code
@@ -35,25 +35,27 @@ def handshake(soc, info_hash, peer_id, num_pieces):
             #106+len+5: Handshake+Bitfield_code+Bitfield+choke/unchoke
         '''
         if length == 101 :
-            print(soc, "decoded shake:", unpack(h, shake))
+            message = unpack(information_bucket.handshake_format, shake)
+            print(soc, information_bucket.handshake_format, "decoded shake:", message)
+            information_bucket.handshake_done = check_handshake(message, information_bucket)
         elif length == 106 :
             h += "LB"
-            print(soc, "decoded shake:", unpack(h, shake))
-        elif length == 106 + num_pieces:
+            print(soc, h, "decoded shake:", unpack(h, shake))
+        elif length == 106 + information_bucket.bitfield_size:
             h += "LB"
-            i = num_pieces
+            i = information_bucket.bitfield_size
             while i > 0:
                 h += "B"
                 i -= 1
-            print(soc, "decoded shake:", unpack(h, shake))
-        elif length == 111 + num_pieces:
+            print(soc, h, "decoded shake:", unpack(h, shake))
+        elif length == 111 + bitfield_size:
             h += "LB"
-            i = num_pieces
+            i = bitfield_size
             while i > 0:
                 h += "B"
                 i -= 1
             h += "LB"
-            print(soc, "decoded shake:", unpack(h, shake))
+            print(soc, h, "decoded shake:", unpack(h, shake))
     except Exception as e:
         print(soc, "Cannot handshake with the peer", e)
     '''
