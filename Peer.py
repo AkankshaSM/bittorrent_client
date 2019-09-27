@@ -33,29 +33,30 @@ def handshake(soc, info_hash, peer_id, num_pieces):
             #106:       Handshake+Bitfield_code
             #106+len:   Handshake+Bitfield_code+Bitfield   #len = num_pieces/8
             #106+len+5: Handshake+Bitfield_code+Bitfield+choke/unchoke
+            #111:       Handshake+choke/unchoke
         '''
         if length == 101 :
             message = unpack(information_bucket.handshake_format, shake)
             print(soc, information_bucket.handshake_format, "decoded shake:", message)
             information_bucket.handshake_done = check_handshake(message, information_bucket)
         elif length == 106 :
-            h += "LB"
+            information_bucket.handshake_format += "LB"
             print(soc, h, "decoded shake:", unpack(h, shake))
-        elif length == 106 + information_bucket.bitfield_size:
-            h += "LB"
-            i = information_bucket.bitfield_size
+        elif length == 106 + information_bucket.bitfield_length:
+            information_bucket.handshake_format += "LB"
+            i = information_bucket.bitfield_length
             while i > 0:
-                h += "B"
+                information_bucket.handshake_format += "B"
                 i -= 1
-            print(soc, h, "decoded shake:", unpack(h, shake))
-        elif length == 111 + bitfield_size:
-            h += "LB"
-            i = bitfield_size
+            print(soc, information_bucket.handshake_format, "decoded shake:", unpack(information_bucket.handshake_format, shake))
+        elif length == 111 + information_bucket.bitfield_length:
+            information_bucket.handshake_format += "LB"
+            i = information_bucket.bitfield_length
             while i > 0:
-                h += "B"
+                information_bucket.handshake_format += "B"
                 i -= 1
-            h += "LB"
-            print(soc, h, "decoded shake:", unpack(h, shake))
+            information_bucket.handshake_format += "LB"
+            print(soc, information_bucket.handshake_format, "decoded shake:", unpack(information_bucket.handshake_format, shake))
     except Exception as e:
         print(soc, "Cannot handshake with the peer", e)
     '''

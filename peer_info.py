@@ -2,7 +2,7 @@ class peer_info:
     def __init__(self, info_hash, peer_id, num_pieces):
         self.info_hash = info_hash
         self.peer_id = peer_id
-        self.opponent_peer_id
+        self.opponent_peer_id = b''
         self.handshake_done = 0
         self.choke = 1
         self.interested = 0
