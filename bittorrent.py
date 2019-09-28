@@ -1,6 +1,7 @@
 from torrent_file_reader import *
 from connection import connection
 from peerManager import *
+from piece_manager import *
 try:
     from tkinter import messagebox, Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH, messagebox, HORIZONTAL
     from progressbar import ProgressBar
@@ -16,7 +17,7 @@ torrent_reader = torrent_file_reader()
 #associative array/dictonary of progressbars of the particular torrent file
 torrent = {}
 peer_list = []
-peer_id = b"APPLEAPPLEAPPLEPOIUU"
+peer_id = b"APPLEAPPLEAPPLEPOIUQ"
 def display_all():
     #for i in torrent_bar
     #   display()
@@ -52,7 +53,8 @@ def start(This_torrent):
     conn = connection(peer_id)
     event = "started"
     peer_list.extend(conn.start(torrent_reader, event, This_torrent))
-    start_download(peer_list, This_torrent)
+    pieces = piece_manager(torrent_reader)
+    start_download(peer_list, pieces, This_torrent)
 
 def get_torrent_file():
     #open browser and select file
@@ -102,9 +104,9 @@ def deselect_all_torrent():
     #deselect all selected torrent
     pass
 
-def start_download(peer_list, This_torrent):
+def start_download(peer_list, pieces, This_torrent):
     #resume selected torrent downloading file
-    peer = peerManager(peer_list, torrent_reader.info_hash, peer_id, torrent_reader.num_pieces, This_torrent)
+    peer = peerManager(peer_list, torrent_reader.info_hash, peer_id, torrent_reader.num_pieces, pieces, This_torrent)
 
 
 def stop_download():
@@ -189,7 +191,7 @@ pause_button.pack(side = LEFT)
 resume_button = Button(frame_btns, text = "Resume", command = resume_download)
 resume_button.pack(side = LEFT)
 
-start_button = Button(frame_btns, text = "Start", command = start)
+start_button = Button(frame_btns, text = "Start", command = start_download)
 start_button.pack(side = LEFT)
 
 stop_button = Button(frame_btns, text = "Stop", command = stop_download)

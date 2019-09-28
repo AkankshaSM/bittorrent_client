@@ -1,6 +1,7 @@
 from bencode import bencode, bdecode
 from hashlib import sha1
 from datetime import datetime
+from math import ceil
 """
     This file have information of the torrent file:
     filename        <class 'str'>
@@ -74,7 +75,7 @@ class torrent_file_reader:
             self.tot_length = 0
             for orderedDict in file_info['info']['files']:
                 self.tot_length = self.tot_length + orderedDict['length']
-        self.num_pieces = self.tot_length / self.piece_length
+        self.num_pieces = int(ceil(self.tot_length / self.piece_length))
         print("tracker list: ", self.tracker_list, type(self.tracker_list))
         print("comment: ", self.comment, type(self.comment))
         print("created by: ", self.created_by, type(self.created_by))

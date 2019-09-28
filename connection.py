@@ -48,6 +48,7 @@ class connection:
             return self.peer_list
         #p = Peer(self.peer_list, torrent_reader.info_hash, self.peer_id)
     def half_way(self):
+
         pass
     def seeding(self):
         pass
