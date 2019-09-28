@@ -13,6 +13,7 @@ class peer_info:
         self.interested = 0
         self.handshake_format = ">B19sQ20s20s"
         self.message_format = ">L"
+        self.have_format = ">L"
         self.bitfield_format = ">"
         i = self.bitfield_length
         while i > 0:

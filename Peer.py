@@ -62,7 +62,10 @@ def check_message(information_bucket, message, pieces):
         elif ID == NOT_INTERESTED:
             information_bucket.interested = 0
         elif ID == HAVE:
-            information_bucket.interested = 1
+            index = unpack(information_bucket.have_format, message[0:4])
+            index = index[0]
+            pieces[index].frequency += 1
+            pieces[index].peer_id_list.append(information_bucket.opponent_peer_id)
         elif ID == BITFIELD:
             if length - 1 == information_bucket.bitfield_length:
                 # Store in piece manager
@@ -73,8 +76,9 @@ def check_message(information_bucket, message, pieces):
                         bits = bin(bitfield[i])[2:]
                         for j in range(8):
                             if bits[j] == 1:
-                                pieces[i].frequency += 1
-                                pieces[i].peer_id_list.append(information_bucket.opponent_peer_id)
+                                pieces[8 * i + j].frequency += 1
+                                pieces[8 * i + j].peer_id_list.append(information_bucket.opponent_peer_id)
+                    i += 1
         elif ID == REQUEST:
             information_bucket.interested = 1
         elif ID == PIECES:

@@ -6,6 +6,7 @@ class piece_manager:
         self.pieces = []
         for i in range(torrent_file.num_pieces):
             self.pieces.append(piece(i, self.file_hash[i], self.piece_length))
+        ##change for last piece
         return self.pieces
 
     def update(self):
