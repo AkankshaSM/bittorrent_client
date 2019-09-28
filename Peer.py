@@ -69,9 +69,12 @@ def check_message(information_bucket, message, pieces):
                 bitfield = unpack(information_bucket.bitfield_format, message[0:length - 1])
                 i = 0
                 while i < length - 1:
-                    if(bitfield[0])
-                    pieces[i].frequency += 1
-                    pieces[i].peer_id_list.append(information_bucket.opponent_peer_id)
+                    if bitfield[i] > 0:
+                        bits = bin(bitfield[i])[2:]
+                        for j in range(8):
+                            if bits[j] == 1:
+                                pieces[i].frequency += 1
+                                pieces[i].peer_id_list.append(information_bucket.opponent_peer_id)
         elif ID == REQUEST:
             information_bucket.interested = 1
         elif ID == PIECES:
