@@ -45,27 +45,22 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
         messages = soc.recv(2048)
 
     # initially handshake is received
-    print("message received:", messages)
     information_bucket.handshake_done = check_handshake(information_bucket, messages[0:68])
     if information_bucket.handshake_done == 0:
         raise ValueError("Invalid handshake", messages)
     messages = messages[68:]
-    print("Second time received message:", messages)
     while True:
         messages += soc.recv(2048)
         while not messages:
             messages += soc.recv(2048)
         soc.send(alive)
-        print("Appended Second time received message:", messages)
         messages = check_message(information_bucket, messages, pieces)
         if information_bucket.choke == 0:
             in_f = interested(information_bucket)
             soc.send(in_f)
-            print("interesed message sent:", in_f)
             a = piece_manager()
             rarest_piece = a.rarest_first(pieces, information_bucket.opponent_peer_id)
             if rarest_piece:
-                print(rarest_piece.piece_id)
                 i = rarest_piece.num_blocks - 1
                 begin = 0
                 length = 2 ** 14
@@ -75,10 +70,10 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
                     begin += length
                     i -= 1
                 req = request_message(information_bucket, rarest_piece.piece_id, begin, rarest_piece.piece_size % length)
-
+                soc.send(req)
                 #messages = messages[:]
                 messages += soc.recv(2048)
-                print(req, "message", messages)
+                print("after req", messages)
                 messages = check_message(information_bucket, messages, pieces)
 
 def check_message(information_bucket, message, pieces):
@@ -133,9 +128,9 @@ def check_message(information_bucket, message, pieces):
         elif ID == REQUEST:
             information_bucket.interested = 1
         elif ID == PIECES:
-            index, begin, length = unpack(">LBLLL", message[0:17])
-            print("Data::", message)
-            message = message[17:]
+            index, begin, length = unpack(">LLL", message[0:12])
+            print("Data::", index, begin, length, message[12:])
+            message = message[12:]
 
         elif ID == CANCEL:
             information_bucket.interested = 1
