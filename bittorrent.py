@@ -17,7 +17,7 @@ torrent_reader = torrent_file_reader()
 #associative array/dictonary of progressbars of the particular torrent file
 torrent = {}
 peer_list = []
-peer_id = b"APPLEAPPLEAPPLEPOIUQ"
+peer_id = b"HELLOHELLOHELLOHELLY"
 def display_all():
     #for i in torrent_bar
     #   display()
@@ -53,7 +53,8 @@ def start(This_torrent):
     conn = connection(peer_id)
     event = "started"
     peer_list.extend(conn.start(torrent_reader, event, This_torrent))
-    pieces = piece_manager(torrent_reader)
+    p = piece_manager()
+    pieces = p.make_pieces(torrent_reader)
     start_download(peer_list, pieces, This_torrent)
 
 def get_torrent_file():

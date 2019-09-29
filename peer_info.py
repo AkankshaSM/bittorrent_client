@@ -15,12 +15,14 @@ class peer_info:
         self.message_format = ">L"
         self.have_format = ">L"
         self.bitfield_format = ">"
-        i = self.bitfield_length
-        while i > 0:
-            self.bitfield_format += "B"
-            i -= 1
         self.ID_format = ">B"
+        self.request_format = ">LBLLL"
+        self.i_format = ">LBB"
         self.pstrlen = 19
         self.pstr = b"BitTorrent protocol"
         self.reserved = 0
         self.bitfield_length = int(ceil(num_pieces/8))
+        i = self.bitfield_length
+        while i > 0:
+            self.bitfield_format += "B"
+            i -= 1
