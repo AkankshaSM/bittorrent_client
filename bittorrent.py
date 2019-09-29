@@ -17,7 +17,7 @@ torrent_reader = torrent_file_reader()
 #associative array/dictonary of progressbars of the particular torrent file
 torrent = {}
 peer_list = []
-peer_id = b"HELLOHELLOHELLOHELLY"
+peer_id = b"HELLOHELLOHELLOHELLL"
 def display_all():
     #for i in torrent_bar
     #   display()

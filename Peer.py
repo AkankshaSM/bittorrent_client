@@ -61,15 +61,24 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
         if information_bucket.choke == 0:
             in_f = interested(information_bucket)
             soc.send(in_f)
+            print("interesed message sent:", in_f)
             a = piece_manager()
             rarest_piece = a.rarest_first(pieces, information_bucket.opponent_peer_id)
             if rarest_piece:
-
                 print(rarest_piece.piece_id)
-                req = request_message(information_bucket, rarest_piece.piece_id, 0, 2 ** 14)
-                soc.send(req)
+                i = rarest_piece.num_blocks - 1
+                begin = 0
+                length = 2 ** 14
+                while i:
+                    req = request_message(information_bucket, rarest_piece.piece_id, begin, length)
+                    soc.send(req)
+                    begin += length
+                    i -= 1
+                req = request_message(information_bucket, rarest_piece.piece_id, begin, rarest_piece.piece_size % length)
+
                 #messages = messages[:]
                 messages += soc.recv(2048)
+                print(req, "message", messages)
                 messages = check_message(information_bucket, messages, pieces)
 
 def check_message(information_bucket, message, pieces):
@@ -101,6 +110,7 @@ def check_message(information_bucket, message, pieces):
             index = index[0]
             pieces[index].frequency += 1
             pieces[index].peer_id_list.append(information_bucket.opponent_peer_id)
+            message = message[4:]
             print("have set: freuency peer_ID list", pieces[index].frequency, pieces[index].peer_id_list.append(information_bucket.opponent_peer_id))
         elif ID == BITFIELD:
             if length - 1 == information_bucket.bitfield_length:
@@ -118,13 +128,14 @@ def check_message(information_bucket, message, pieces):
                                 pieces[8 * i + j].peer_id_list.append(information_bucket.opponent_peer_id)
                                 #print(8 * i + j, ":bitfield set: freuency peer_ID list", pieces[8 * i + j].frequency, pieces[8 * i + j].peer_id_list)
                     i += 1
+                message = message[length - 1:]
                 #print("bitfield set: freuency peer_ID list", pieces[3].frequency, pieces[3].peer_id_list.append(information_bucket.opponent_peer_id))
         elif ID == REQUEST:
             information_bucket.interested = 1
         elif ID == PIECES:
-            index, begin, length = unpack(">LLL", message[0:3])
+            index, begin, length = unpack(">LBLLL", message[0:17])
             print("Data::", message)
-            message = message[3:]
+            message = message[17:]
 
         elif ID == CANCEL:
             information_bucket.interested = 1

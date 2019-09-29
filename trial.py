@@ -1,0 +1,5 @@
+from struct import pack, unpack
+import sys
+
+b = b'\x00\x00\x00\r\x06\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00@\x00'
+print(unpack(">lBLLL", b))
