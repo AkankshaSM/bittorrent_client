@@ -1,7 +1,6 @@
 from peer_info import *
 from struct import pack, unpack
 from piece_manager import *
-import sys
 
 bitfield_format = ">LB"
 CHOKE = 0
@@ -18,32 +17,34 @@ PORT = 9
 def make_handshake(information_bucket):
     # peer_id is already in bytes
     message = pack(information_bucket.handshake_format, information_bucket.pstrlen, information_bucket.pstr, information_bucket.reserved, information_bucket.info_hash, information_bucket.peer_id)
-    print(unpack(information_bucket.handshake_format, message))
     return message
 
 def check_handshake(information_bucket, message):
     try:
-        print("message received == ", message)
         message = unpack(information_bucket.handshake_format, message)
-        print("message received unoacked == ", message)
         if(message[0] == information_bucket.pstrlen and message[1] == information_bucket.pstr and message[3] == information_bucket.info_hash):
             information_bucket.opponent_peer_id = message[4]
-            print("oponent ID", information_bucket.opponent_peer_id)
             return 1
     except Exception as e:
         print("in check_handshake", e)
         return 0
 
 def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
+    bad_chars = [';', ':', '!', '*', '?', '/', '\\', '>', '<', ')', '(', '=', '_', '-', '.', ' ']
+    banana = str(soc)
+    for i in bad_chars:
+        banana = banana.replace(i, '')
+    sourceFile = open(banana + ".txt", 'a')
     information_bucket = peer_info(info_hash, peer_id, num_pieces)
     handshake = make_handshake(information_bucket)
     alive = keep_alive()
     soc.send(handshake)
+    print(soc, "handshake sent", file = sourceFile)
     messages = soc.recv(2048)
     soc.send(alive)
     while not messages:
         messages = soc.recv(2048)
-
+    print(soc, "message received", messages, file=sourceFile)
     # initially handshake is received
     information_bucket.handshake_done = check_handshake(information_bucket, messages[0:68])
     if information_bucket.handshake_done == 0:
@@ -54,7 +55,7 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
         while not messages:
             messages += soc.recv(2048)
         soc.send(alive)
-        messages = check_message(information_bucket, messages, pieces)
+        messages = check_message(information_bucket, messages, pieces, sourceFile)
         if information_bucket.choke == 0:
             in_f = interested(information_bucket)
             soc.send(in_f)
@@ -73,45 +74,44 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
                 soc.send(req)
                 #messages = messages[:]
                 messages += soc.recv(2048)
-                print("after req", messages)
-                messages = check_message(information_bucket, messages, pieces)
+                print("after req", messages, file = sourceFile)
+                messages = check_message(information_bucket, messages, pieces, sourceFile)
 
-def check_message(information_bucket, message, pieces):
+def check_message(information_bucket, message, pieces, sourceFile):
     length = unpack(information_bucket.message_format, message[0:4])
     length = length[0]
     message = message[4:]
     if length == 0:
         # keep-alive message
+        print("Keep-Alive message received", file=sourceFile)
         return message
     else:   #else length != 0
         ID = unpack(information_bucket.ID_format, message[0:1])
         ID = ID[0]
-        print("Length = ", length, "message cut", message, "ID", ID)
         message = message[1:]
         if ID == CHOKE:
             information_bucket.choke = 1
-            print("choke set", information_bucket.choke)
+            print("Length = ", length, "message cut", message, "ID", ID, "choke set", information_bucket.choke, file = sourceFile)
         elif ID == UNCHOKE:
             information_bucket.choke = 0
-            print("unchoke set", information_bucket.choke)
+            print("Length = ", length, "message cut", message, "ID", ID, "choke set", information_bucket.choke, file = sourceFile)
         elif ID == INTERESTED:
             information_bucket.interested = 1
-            print("interested set", information_bucket.interested)
+            print("Length = ", length, "message cut", message, "ID", ID, "interested set", information_bucket.interested, file = sourceFile)
         elif ID == NOT_INTERESTED:
             information_bucket.interested = 0
-            print("not interested set", information_bucket.interested)
+            print("Length = ", length, "message cut", message, "ID", ID, "interested set", information_bucket.interested, file = sourceFile)
         elif ID == HAVE:
             index = unpack(information_bucket.have_format, message[0:4])
             index = index[0]
             pieces[index].frequency += 1
             pieces[index].peer_id_list.append(information_bucket.opponent_peer_id)
             message = message[4:]
-            print("have set: freuency peer_ID list", pieces[index].frequency, pieces[index].peer_id_list.append(information_bucket.opponent_peer_id))
+            print("have set: freuency peer_ID list", pieces[index].frequency, pieces[index].peer_id_list.append(information_bucket.opponent_peer_id), file = sourceFile)
         elif ID == BITFIELD:
             if length - 1 == information_bucket.bitfield_length:
                 # Store in piece manager
                 bitfield = unpack(information_bucket.bitfield_format, message[0:length - 1])
-                print("bitfield unpacked", bitfield)
                 i = 0
                 while i < length - 1:
                     if bitfield[i] > 0:
@@ -121,16 +121,17 @@ def check_message(information_bucket, message, pieces):
                             if bits[j] == '1':
                                 pieces[8 * i + j].frequency += 1
                                 pieces[8 * i + j].peer_id_list.append(information_bucket.opponent_peer_id)
-                                #print(8 * i + j, ":bitfield set: freuency peer_ID list", pieces[8 * i + j].frequency, pieces[8 * i + j].peer_id_list)
                     i += 1
                 message = message[length - 1:]
-                #print("bitfield set: freuency peer_ID list", pieces[3].frequency, pieces[3].peer_id_list.append(information_bucket.opponent_peer_id))
+                print("bitfield unpacked", bitfield, "cut message", message, file=sourceFile)
         elif ID == REQUEST:
             information_bucket.interested = 1
         elif ID == PIECES:
-            index, begin, length = unpack(">LLL", message[0:12])
-            print("Data::", index, begin, length, message[12:])
+            index, begin, length = unpack(information_bucket.pieces_format, message[0:12])
+            print("Data::", index, begin, length, message[12:], file = sourceFile)
             message = message[12:]
+            message = message[length:]
+            print("remaining message::", message, file = sourceFile)
 
         elif ID == CANCEL:
             information_bucket.interested = 1
