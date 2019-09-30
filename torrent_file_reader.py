@@ -29,6 +29,8 @@ class torrent_file_reader:
         self.name = ""  # compulsory
         self.piece_length = int()  # compulsory
         self.tot_length = int()  # compulsory
+        self.path_len = []  # [Path, length, Path, length, Path length]
+
     def read_info(self, filename):
         self.filename = filename
         file = open(filename, "rb")
@@ -70,11 +72,13 @@ class torrent_file_reader:
 
         try:
             self.tot_length = file_info['info']['length']
+            self.path_len.extend([self.name, self.tot_length])
         except Exception as e:
             print(e)
             self.tot_length = 0
             for orderedDict in file_info['info']['files']:
                 self.tot_length = self.tot_length + orderedDict['length']
+                self.path_len.extend([orderedDict['path'], orderedDict['length']])
         self.num_pieces = int(ceil(self.tot_length / self.piece_length))
         print("tracker list: ", self.tracker_list, type(self.tracker_list))
         print("comment: ", self.comment, type(self.comment))

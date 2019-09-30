@@ -18,7 +18,7 @@ class peer_info:
         self.ID_format = ">B"
         self.request_format = ">LBLLL"
         self.i_format = ">LB"
-        self.pieces_format = ">LLL"
+        self.pieces_format = ">LL"
         self.pstrlen = 19
         self.pstr = b"BitTorrent protocol"
         self.reserved = 0

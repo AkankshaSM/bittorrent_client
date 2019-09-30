@@ -17,7 +17,7 @@ torrent_reader = torrent_file_reader()
 #associative array/dictonary of progressbars of the particular torrent file
 torrent = {}
 peer_list = []
-peer_id = b"HELLOHELLOHELLOAPPLE"
+peer_id = b"TREESTREESTREESTREES"
 def display_all():
     #for i in torrent_bar
     #   display()
@@ -74,6 +74,14 @@ def get_torrent_file():
         if window.savePath == "" :
             return
         print(window.savePath)
+        try:
+            for i in range(len(torrent_reader.path_len)):
+                if isinstance(torrent_reader.path_len[i], str):
+                    torrent_reader.path_len[i] = window.savePath + "/" + torrent_reader.path_len[i]
+            for path in torrent_reader.path_len:
+                print("path:", path)
+        except Exception as e:
+            print("error", e)
         try:
             start(torrent[torrent_reader.name])
         except Exception as e:
