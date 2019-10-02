@@ -2,15 +2,15 @@ from Peer import *
 from threading import Thread
 from socket import *
 class peerManager:
-    def __init__(self, peer_list: [], info_hash: bytes, peer_id: bytes, num_pieces, pieces, torrent_bar):
+    def __init__(self, peer_list: [], peer_id: bytes, pieces, torrent_bar, torrent_reader):
         peer_count = 0
         #dictionary of threads as socket:thread
         threads = {}
-        self.info_hash = info_hash
+        self.info_hash = torrent_reader.info_hash
         self.peer_id = peer_id
         self.peer_list = peer_list
         self.no_peers = len(self.peer_list)
-        self.num_pieces = num_pieces
+        self.num_pieces = torrent_reader.num_pieces
         self.pieces = pieces
         while peer_count < self.no_peers :
             self.peerHostName = peer_list[peer_count]
@@ -20,7 +20,7 @@ class peerManager:
             self.peerSocket = socket(AF_INET, SOCK_STREAM)  # TCP connection
             try:
                 self.peerSocket.connect(address)
-                threads[self.peerSocket] = Thread(target = handshake, args = (self.peerSocket, self.info_hash, self.peer_id, self.num_pieces, self.pieces))
+                threads[self.peerSocket] = Thread(target = handshake, args = (self.peerSocket, self.info_hash, self.peer_id, self.num_pieces, self.pieces, torrent_reader))
             except Exception as e:
                 #check for timeout
                 print("Timeout", e)

@@ -29,14 +29,14 @@ def check_handshake(information_bucket, message):
         print("in check_handshake", e)
         return 0
 
-def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
+def handshake(soc, info_hash, peer_id, num_pieces, pieces:[], torrent_reader):
     bad_chars = [';', ':', '!', '*', '?', '/', '\\', '>', '<', ')', '(', '=', '_', '-', '.', ' ']
     banana = str(soc)
     for i in bad_chars:
         banana = banana.replace(i, '')
     sourceFile = open(banana + ".txt", 'a')
     interested_flag = 0
-    a = piece_manager()
+    a = piece_manager(torrent_reader)
     information_bucket = peer_info(info_hash, peer_id, num_pieces)
     handshake = make_handshake(information_bucket)
     alive = keep_alive()
@@ -54,13 +54,12 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
         raise ValueError("Invalid handshake", messages)
     print("Handshake verified", file=sourceFile)
     messages = messages[68:]
-
-    while True:
-        #Expecting bitfield, unchoke (Sucking up)
+    while information_bucket.choke == 1:
+        # Expecting bitfield, unchoke (Sucking up)
         while True:
             sleep(10)
             buff = soc.recv(2048)
-            if(len(buff) == 0):
+            if (len(buff) == 0):
                 break
             messages += buff
         soc.send(alive)
@@ -74,6 +73,8 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
             soc.send(in_f)
             interested_flag = 1
             print("Sent interested", file=sourceFile)
+
+    while True:
         rarest_piece = a.rarest_first(pieces, information_bucket.opponent_peer_id)
         if rarest_piece:
             begin = 0
@@ -99,10 +100,6 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
                 puff = soc.recv(2048)
                 print("block received:", puff, file=sourceFile)
             # sucking all the data requested
-        if information_bucket.choke == 1:
-            print("Choked!", file=sourceFile)
-            #wait for getting unchocked
-            continue
 
 
 

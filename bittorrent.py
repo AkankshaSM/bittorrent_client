@@ -125,7 +125,7 @@ def deselect_all_torrent():
 
 def start_download(peer_list, pieces, This_torrent):
     #resume selected torrent downloading file
-    peer = peerManager(peer_list, torrent_reader.info_hash, peer_id, torrent_reader.num_pieces, pieces, This_torrent)
+    peer = peerManager(peer_list, peer_id, pieces, This_torrent, torrent_reader)
 
 
 def stop_download():
