@@ -73,6 +73,14 @@ class torrent_file_reader:
         except Exception as e:
             print(e)
 
+        if 'files' in file_info['info']:
+            for orderedDict in file_info['info']['files']:
+                self.tot_length += orderedDict['length']
+                self.file_names.extend([orderedDict['path'][0], orderedDict['length']])
+        else:
+            self.tot_length = file_info['info']['length']
+            self.file_names.extend([self.name, self.tot_length])
+        print("file_names::",self.file_names)
 
         self.num_pieces = int(ceil(self.tot_length / self.piece_length))
         print("tracker list: ", self.tracker_list, type(self.tracker_list))
@@ -85,14 +93,7 @@ class torrent_file_reader:
         print("Size: ", self.tot_length, type(self.tot_length))
         print("Number of Chunks: ", self.num_pieces, type(self.num_pieces))
 
-        if 'files' in file_info['info']:
-            for orderedDict in file_info['info']['files']:
-                self.tot_length += orderedDict['length']
-                self.file_names.extend([orderedDict['path'][0], orderedDict['length']])
-        else:
-            self.tot_length = file_info['info']['length']
-            self.file_names.extend([self.name, self.tot_length])
-        print("file_names::",self.file_names)
+
 
 
         file.close()

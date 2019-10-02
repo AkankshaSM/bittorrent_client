@@ -2,12 +2,13 @@ from pip._internal.utils import logging
 
 from piece import *
 
-
+#call make_pieces before calling _load_files
 class piece_manager:
     def __init__(self, torrent_reader):
         self.torrent = torrent_reader
 
-    def _write_piece_on_disk(self):
+    # While calling the function, pass sourceFile for debugging purpose
+    def _write_piece_on_disk(self, sourceFile):
         for file in self.files:
             path_file = file["path"]
             file_offset = file["fileOffset"]
@@ -19,7 +20,7 @@ class piece_manager:
             except IOError:
                 f = open(path_file, 'wb')  # New file
             except Exception:
-                logging.exception("Can't write to file")
+                print("Cannot write to file", file=sourceFile)
                 return
 
             f.seek(file_offset)
@@ -27,24 +28,23 @@ class piece_manager:
             f.close()
 
     def _load_files(self):
-        files = []
+        self.files = []
         piece_offset = 0
         piece_size_used = 0
-
-        for f in self.torrent.file_names:
-            current_size_file = f["length"]
+        for f in range(len(self.torrent.file_names)):
+            if f % 2 != 0:
+                continue
+            current_size_file = self.torrent.file_names[f + 1]
             file_offset = 0
-
             while current_size_file > 0:
                 id_piece = int(piece_offset / self.torrent.piece_length)
                 piece_size = self.pieces[id_piece].piece_size - piece_size_used
-
                 if current_size_file - piece_size < 0:
                     file = {"length": current_size_file,
                             "idPiece": id_piece,
                             "fileOffset": file_offset,
                             "pieceOffset": piece_size_used,
-                            "path": f["path"]
+                            "path": self.torrent.file_names[f]
                             }
                     piece_offset += current_size_file
                     file_offset += current_size_file
@@ -57,14 +57,14 @@ class piece_manager:
                             "idPiece": id_piece,
                             "fileOffset": file_offset,
                             "pieceOffset": piece_size_used,
-                            "path": f["path"]
+                            "path": self.torrent.file_names[f]
                             }
                     piece_offset += piece_size
                     file_offset += piece_size
                     piece_size_used = 0
 
-                files.append(file)
-        return files
+                self.files.append(file)
+        return self.files
 
     def make_pieces(self, torrent_file):
         self.pieces = []
