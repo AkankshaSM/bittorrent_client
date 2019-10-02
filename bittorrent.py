@@ -85,11 +85,26 @@ def get_torrent_file():
             return
         print(window.savePath)
         try:
-            for i in range(len(torrent_reader.path_len)):
-                if isinstance(torrent_reader.path_len[i], str):
-                    torrent_reader.path_len[i] = window.savePath + "/" + torrent_reader.path_len[i]
-            for path in torrent_reader.path_len:
+            for i in range(len(torrent_reader.file_names)):
+                if isinstance(torrent_reader.file_names[i], str):
+                    torrent_reader.file_names[i] = window.savePath + "/" + torrent_reader.file_names[i]
+            for path in torrent_reader.file_names:
                 print("path:", path)
+
+            root = window.savePath + "/" + torrent_reader.name
+
+            if len(torrent_reader.file_names) > 2:
+                if not os.path.exists(root):
+                    try:
+                        os.mkdir(root, 0o0766)
+                    except Exception as e:
+                        print("EERROOR",e)
+                for i in range (len(torrent_reader.file_names)):
+                    if i % 2 != 0:
+                        continue
+                    if not os.path.exists(os.path.dirname(torrent_reader.file_names[i])):
+                        os.mkdir(os.path.dirname(torrent_reader.file_names[i]), 0o0766)
+            assert (len(torrent_reader.file_names) > 0)
         except Exception as e:
             print("error", e)
         try:

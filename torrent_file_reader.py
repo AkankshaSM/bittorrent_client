@@ -31,8 +31,7 @@ class torrent_file_reader:
         self.name = ""  # compulsory
         self.piece_length = int()  # compulsory
         self.tot_length = int()  # compulsory
-        self.path_len = []  # [Path, length, Path, length, Path length]
-        self.file_names = []
+        self.file_names = []  # [Path, length, Path, length, Path length]
         self.torrent_file = {}
 
     def read_info(self, filename):
@@ -74,15 +73,7 @@ class torrent_file_reader:
         except Exception as e:
             print(e)
 
-        try:
-            self.tot_length = file_info['info']['length']
-            self.path_len.extend([self.name, self.tot_length])
-        except Exception as e:
-            print(e)
-            self.tot_length = 0
-            for orderedDict in file_info['info']['files']:
-                self.tot_length = self.tot_length + orderedDict['length']
-                self.path_len.extend([orderedDict['path'][0], orderedDict['length']])
+
         self.num_pieces = int(ceil(self.tot_length / self.piece_length))
         print("tracker list: ", self.tracker_list, type(self.tracker_list))
         print("comment: ", self.comment, type(self.comment))
@@ -93,26 +84,19 @@ class torrent_file_reader:
         print("piece length: ", self.piece_length, type(self.piece_length))
         print("Size: ", self.tot_length, type(self.tot_length))
         print("Number of Chunks: ", self.num_pieces, type(self.num_pieces))
-        root = file_info['info']['name']
 
         if 'files' in file_info['info']:
-            if not os.path.exists(root):
-                os.mkdir(root, 0o0766)
-
-            for file in file_info['info']['files']:
-                path_file = os.path.join(root, *file["path"])
-
-                if not os.path.exists(os.path.dirname(path_file)):
-                    os.makedirs(os.path.dirname(path_file))
-
-                self.file_names.append({"path": path_file, "length": file["length"]})
-                self.total_length += file["length"]
-
+            for orderedDict in file_info['info']['files']:
+                self.tot_length += orderedDict['length']
+                self.file_names.extend([orderedDict['path'][0], orderedDict['length']])
         else:
-            self.file_names.append({"path": root, "length": file_info['info']['length']})
-            self.total_length = file_info['info']['length']
+            self.tot_length = file_info['info']['length']
+            self.file_names.extend([self.name, self.tot_length])
+        print("file_names::",self.file_names)
+
+
         file.close()
-        assert (self.total_length > 0)
-        assert (len(self.file_names) > 0)
+        assert (self.tot_length > 0)
+        print("HHHEEERRE",self.tot_length)
         self.torrent_file = file_info
         return (file_info)
