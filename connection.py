@@ -8,6 +8,7 @@ class connection:
     def __init__(self, peer_id):
         self.peer_id = peer_id
         self.peer_list = []
+
     #Later use uploaded and downloaded variables from peer.py
     def start(self, torrent_reader, event, torrent, uploaded = 0, downloaded = 0) -> list:
         self.port = 6888     #RANGE IS 6881 TO 6889
@@ -27,6 +28,7 @@ class connection:
                     req = Request(url)
                     with urlopen(req) as response:
                         bhtml = response.read()
+                        print("bhtml  = ", bhtml)
                     #joining the lists
                     self.peer_list.extend(t.generate_HTTP_peer_list(bhtml))
                     print(self.peer_list)

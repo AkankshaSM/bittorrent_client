@@ -1,3 +1,5 @@
+import os
+
 from bencode import bencode, bdecode
 from hashlib import sha1
 from datetime import datetime
@@ -30,6 +32,8 @@ class torrent_file_reader:
         self.piece_length = int()  # compulsory
         self.tot_length = int()  # compulsory
         self.path_len = []  # [Path, length, Path, length, Path length]
+        self.file_names = []
+        self.torrent_file = {}
 
     def read_info(self, filename):
         self.filename = filename
@@ -89,5 +93,26 @@ class torrent_file_reader:
         print("piece length: ", self.piece_length, type(self.piece_length))
         print("Size: ", self.tot_length, type(self.tot_length))
         print("Number of Chunks: ", self.num_pieces, type(self.num_pieces))
+        root = file_info['info']['name']
+
+        if 'files' in file_info['info']:
+            if not os.path.exists(root):
+                os.mkdir(root, 0o0766)
+
+            for file in file_info['info']['files']:
+                path_file = os.path.join(root, *file["path"])
+
+                if not os.path.exists(os.path.dirname(path_file)):
+                    os.makedirs(os.path.dirname(path_file))
+
+                self.file_names.append({"path": path_file, "length": file["length"]})
+                self.total_length += file["length"]
+
+        else:
+            self.file_names.append({"path": root, "length": file_info['info']['length']})
+            self.total_length = file_info['info']['length']
         file.close()
+        assert (self.total_length > 0)
+        assert (len(self.file_names) > 0)
+        self.torrent_file = file_info
         return (file_info)

@@ -1,3 +1,6 @@
+import hashlib
+import time
+
 from torrent_file_reader import *
 from connection import connection
 from peerManager import *
@@ -17,7 +20,14 @@ torrent_reader = torrent_file_reader()
 #associative array/dictonary of progressbars of the particular torrent file
 torrent = {}
 peer_list = []
-peer_id = b"HELLOHELLOHELLOHELLO"
+#peer_id = b"TREESTREESTREESTREES"
+
+def get_peer_id():
+    seed = str(time.time())
+    return hashlib.sha1(seed.encode('utf-8')).digest()
+
+peer_id = get_peer_id()
+
 def display_all():
     #for i in torrent_bar
     #   display()
@@ -53,7 +63,7 @@ def start(This_torrent):
     conn = connection(peer_id)
     event = "started"
     peer_list.extend(conn.start(torrent_reader, event, This_torrent))
-    p = piece_manager()
+    p = piece_manager(torrent_reader)
     pieces = p.make_pieces(torrent_reader)
     start_download(peer_list, pieces, This_torrent)
 
