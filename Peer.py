@@ -1,7 +1,7 @@
 from peer_info import *
 from struct import pack, unpack
 from piece_manager import *
-
+from time import sleep
 bitfield_format = ">LB"
 CHOKE = 0
 UNCHOKE = 1
@@ -45,8 +45,8 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
     # expecting handshake from peer
     messages = soc.recv(2048)
     soc.send(alive)
-    while not messages:
-        messages = soc.recv(2048)
+    while len(messages) == 0:
+        messages += soc.recv(2048)
     print("message received : ", messages, file=sourceFile)
     # initially handshake is received
     information_bucket.handshake_done = check_handshake(information_bucket, messages[0:68])
@@ -58,12 +58,14 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
     while True:
         #Expecting bitfield, unchoke (Sucking up)
         while True:
+            sleep(10)
             buff = soc.recv(2048)
-            if(len(buff) <= 0):
+            if(len(buff) == 0):
                 break
             messages += buff
         soc.send(alive)
         # checking all message (Consuming)
+        print("67message received : ", messages, file=sourceFile)
         while messages:
             messages = check_message(information_bucket, messages, pieces, sourceFile)
         # for short circuit, interested_flag is checked first
@@ -71,25 +73,36 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
             in_f = interested(information_bucket)
             soc.send(in_f)
             interested_flag = 1
+            print("Sent interested", file=sourceFile)
         rarest_piece = a.rarest_first(pieces, information_bucket.opponent_peer_id)
         if rarest_piece:
+            begin = 0
+            length = 2 ** 14
             if rarest_piece.last_block_size == 0:
                 i = rarest_piece.num_blocks
             else:
                 i = rarest_piece.num_blocks - 1
-            begin = 0
-            length = 2 ** 14
             while i:
                 req = request_message(information_bucket, rarest_piece.piece_id, begin)
                 soc.send(req)
+                print("Requested:", req, file=sourceFile)
+                puff = soc.recv(2048)
+                while len(puff) == 0:
+                    puff = soc.recv(2048)
+                print("block received:", puff, file=sourceFile)
                 begin += length
                 i -= 1
-            req = request_message(information_bucket, rarest_piece.piece_id, begin, rarest_piece.last_block_size)
-            soc.send(req)
+            if rarest_piece.last_block_size != 0:
+                req = request_message(information_bucket, rarest_piece.piece_id, begin, rarest_piece.last_block_size)
+                soc.send(req)
+                print("Requestedexternal:", req, file=sourceFile)
+                puff = soc.recv(2048)
+                print("block received:", puff, file=sourceFile)
             # sucking all the data requested
         if information_bucket.choke == 1:
             print("Choked!", file=sourceFile)
-            break
+            #wait for getting unchocked
+            continue
 
 
 
@@ -97,6 +110,7 @@ def check_message(information_bucket, message, pieces, sourceFile):
     length = unpack(information_bucket.message_format, message[0:4])
     length = length[0]
     message = message[4:]
+    print("length = ", length, file=sourceFile)
     if length == 0:
         # keep-alive message
         print("Keep-Alive message received", file=sourceFile)
@@ -104,6 +118,7 @@ def check_message(information_bucket, message, pieces, sourceFile):
     else:   #else length != 0
         ID = unpack(information_bucket.ID_format, message[0:1])
         ID = ID[0]
+        print("ID = ", ID, type(ID), file=sourceFile)
         length = length - 1
         message = message[1:]
         if ID == CHOKE:
@@ -125,32 +140,30 @@ def check_message(information_bucket, message, pieces, sourceFile):
             pieces[index].peer_id_list.append(information_bucket.opponent_peer_id)
             message = message[length:]
             print("Have message index = ", index, "length(4) = ", length, "message(cut) = ", message, "have set: freuency peer_ID list", pieces[index].frequency, pieces[index].peer_id_list.append(information_bucket.opponent_peer_id), file = sourceFile)
-        elif ID == BITFIELD:
-            if length - 1 == information_bucket.bitfield_length:
+        elif ID == 5:
+            if length == information_bucket.bitfield_length:
                 # Store in piece manager
-                bitfield = unpack(information_bucket.bitfield_format, message[0:length - 1])
+                bitfield = unpack(information_bucket.bitfield_format, message[0:length])
                 i = 0
-                print("Length of pueces", len(pieces))
-                while i < length - 1:
+                while i < length:
                     if bitfield[i] > 0:
                         bits = bin(bitfield[i])[2:]
                         j = 0
                         for j in range(8):
                             if bits[j] == '1':
                                 #print("i = ", i, "j = ", j, "8* i + j = ", 8*i+j)
-
                                 pieces[8 * i + j].frequency += 1
                                 pieces[8 * i + j].peer_id_list.append(information_bucket.opponent_peer_id)
                     i += 1
-                message = message[length - 1:]
+                message = message[length:]
                 print("bitfield unpacked", bitfield, "cut message", message, file=sourceFile)
         elif ID == REQUEST:
             information_bucket.interested = 1
         elif ID == PIECES:
             index, begin = unpack(information_bucket.pieces_format, message[0:8])
             message = message[8:]
-            data = message[0:length - 9]
-            message = message[length:]
+            data = message[0:length - 8]
+            message = message[length - 8:]
             print("data:", data, "remaining message::", message, file = sourceFile)
 
         elif ID == CANCEL:

@@ -34,7 +34,5 @@ class peerManager:
                 soc.close()
                 threads.pop(soc)
 
-
-        while True:
-            shake = self.peerSocket.recv(2048)
-            print("outside handshake Shake is:", shake)
+        print("Out of start because of getting choked..")
+        return

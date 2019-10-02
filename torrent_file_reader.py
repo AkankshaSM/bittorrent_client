@@ -78,7 +78,7 @@ class torrent_file_reader:
             self.tot_length = 0
             for orderedDict in file_info['info']['files']:
                 self.tot_length = self.tot_length + orderedDict['length']
-                self.path_len.extend([orderedDict['path'], orderedDict['length']])
+                self.path_len.extend([orderedDict['path'][0], orderedDict['length']])
         self.num_pieces = int(ceil(self.tot_length / self.piece_length))
         print("tracker list: ", self.tracker_list, type(self.tracker_list))
         print("comment: ", self.comment, type(self.comment))
