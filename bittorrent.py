@@ -1,6 +1,3 @@
-import hashlib
-import time
-
 from torrent_file_reader import *
 from connection import connection
 from peerManager import *
@@ -20,14 +17,7 @@ torrent_reader = torrent_file_reader()
 #associative array/dictonary of progressbars of the particular torrent file
 torrent = {}
 peer_list = []
-#peer_id = b"TREESTREESTREESTREES"
-
-def get_peer_id():
-    seed = str(time.time())
-    return hashlib.sha1(seed.encode('utf-8')).digest()
-
-peer_id = get_peer_id()
-
+peer_id = b"HELLOHELLOHELLOAPPLE"
 def display_all():
     #for i in torrent_bar
     #   display()
@@ -63,7 +53,7 @@ def start(This_torrent):
     conn = connection(peer_id)
     event = "started"
     peer_list.extend(conn.start(torrent_reader, event, This_torrent))
-    p = piece_manager(torrent_reader)
+    p = piece_manager()
     pieces = p.make_pieces(torrent_reader)
     start_download(peer_list, pieces, This_torrent)
 
@@ -84,29 +74,6 @@ def get_torrent_file():
         if window.savePath == "" :
             return
         print(window.savePath)
-        try:
-            for i in range(len(torrent_reader.file_names)):
-                if isinstance(torrent_reader.file_names[i], str):
-                    torrent_reader.file_names[i] = window.savePath + "/" + torrent_reader.file_names[i]
-            for path in torrent_reader.file_names:
-                print("path:", path)
-
-            root = window.savePath + "/" + torrent_reader.name
-
-            if len(torrent_reader.file_names) > 2:
-                if not os.path.exists(root):
-                    try:
-                        os.mkdir(root, 0o0766)
-                    except Exception as e:
-                        print("EERROOR",e)
-                for i in range (len(torrent_reader.file_names)):
-                    if i % 2 != 0:
-                        continue
-                    if not os.path.exists(os.path.dirname(torrent_reader.file_names[i])):
-                        os.mkdir(os.path.dirname(torrent_reader.file_names[i]), 0o0766)
-            assert (len(torrent_reader.file_names) > 0)
-        except Exception as e:
-            print("error", e)
         try:
             start(torrent[torrent_reader.name])
         except Exception as e:
@@ -140,7 +107,7 @@ def deselect_all_torrent():
 
 def start_download(peer_list, pieces, This_torrent):
     #resume selected torrent downloading file
-    peer = peerManager(peer_list, peer_id, pieces, This_torrent, torrent_reader)
+    peer = peerManager(peer_list, torrent_reader.info_hash, peer_id, torrent_reader.num_pieces, pieces, This_torrent)
 
 
 def stop_download():

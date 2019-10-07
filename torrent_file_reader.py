@@ -1,5 +1,3 @@
-import os
-
 from bencode import bencode, bdecode
 from hashlib import sha1
 from datetime import datetime
@@ -31,9 +29,6 @@ class torrent_file_reader:
         self.name = ""  # compulsory
         self.piece_length = int()  # compulsory
         self.tot_length = int()  # compulsory
-        self.file_names = []  # [Path, length, Path, length, Path length]
-        self.torrent_file = {}
-
     def read_info(self, filename):
         self.filename = filename
         file = open(filename, "rb")
@@ -73,15 +68,13 @@ class torrent_file_reader:
         except Exception as e:
             print(e)
 
-        if 'files' in file_info['info']:
-            for orderedDict in file_info['info']['files']:
-                self.tot_length += orderedDict['length']
-                self.file_names.extend([orderedDict['path'][0], orderedDict['length']])
-        else:
+        try:
             self.tot_length = file_info['info']['length']
-            self.file_names.extend([self.name, self.tot_length])
-        print("file_names::",self.file_names)
-
+        except Exception as e:
+            print(e)
+            self.tot_length = 0
+            for orderedDict in file_info['info']['files']:
+                self.tot_length = self.tot_length + orderedDict['length']
         self.num_pieces = int(ceil(self.tot_length / self.piece_length))
         print("tracker list: ", self.tracker_list, type(self.tracker_list))
         print("comment: ", self.comment, type(self.comment))
@@ -92,12 +85,5 @@ class torrent_file_reader:
         print("piece length: ", self.piece_length, type(self.piece_length))
         print("Size: ", self.tot_length, type(self.tot_length))
         print("Number of Chunks: ", self.num_pieces, type(self.num_pieces))
-
-
-
-
         file.close()
-        assert (self.tot_length > 0)
-        print("HHHEEERRE",self.tot_length)
-        self.torrent_file = file_info
         return (file_info)
