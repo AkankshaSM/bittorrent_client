@@ -43,6 +43,7 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
     messages = soc.recv(2048)
     soc.send(alive)
     while not messages:
+        print("Not in one go", file=sourceFile)
         messages = soc.recv(2048)
     print("message received", messages, file=sourceFile)
     # initially handshake is received
@@ -50,42 +51,56 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
     if information_bucket.handshake_done == 0:
         raise ValueError("Invalid handshake", messages)
     messages = messages[68:]
+    # Bitfield
+    messages += soc.recv(2048)
+    # Unchoke/Choke
+    messages += soc.recv(2048)
+    soc.send(alive)
+    print("message received 2", messages, file=sourceFile)
+    # Draining out messages
+    while len(messages):
+        messages = check_message(information_bucket, messages, pieces, sourceFile)
+    if information_bucket.choke == 0:
+        in_f = interested(information_bucket)
+        soc.send(in_f)
     while True:
-        messages += soc.recv(2048)
-        while not messages:
-            messages += soc.recv(2048)
-        soc.send(alive)
         # Draining out messages
         while len(messages):
             messages = check_message(information_bucket, messages, pieces, sourceFile)
         if information_bucket.choke == 0:
-            in_f = interested(information_bucket)
-            soc.send(in_f)
             a = piece_manager()
             rarest_piece = a.rarest_first(pieces, information_bucket.opponent_peer_id)
             if rarest_piece:
-                i = rarest_piece.num_blocks - 1
+                if rarest_piece.last_block_size == 0:
+                    i = rarest_piece.num_blocks
+                else:
+                    i = rarest_piece.num_blocks - 1
                 begin = 0
                 length = 2 ** 14
+                requested_length = length + 9
                 while i:
-                    req = request_message(information_bucket, rarest_piece.piece_id, begin, length)
+                    req = request_message(information_bucket, rarest_piece.piece_id, begin)
                     soc.send(req)
                     print("Requesting...", req, file=sourceFile)
                     puff = soc.recv(2048)
-                    while len(puff) == 0:
-                        puff = soc.recv(2048)
+                    while len(puff) < requested_length:
+                        puff += soc.recv(2048)
                     print("block received:", puff, file=sourceFile)
                     messages += puff
                     messages = check_message(information_bucket, messages, pieces, sourceFile)
                     begin += length
                     i -= 1
-                req = request_message(information_bucket, rarest_piece.piece_id, begin, rarest_piece.piece_size % length)
+                req = request_message(information_bucket, rarest_piece.piece_id, begin, rarest_piece.last_block_size)
                 soc.send(req)
+                requested_length = rarest_piece.last_block_size
                 print("Requesting...", req, file=sourceFile)
                 #messages = messages[:]
-                messages += soc.recv(2048)
+                puff = soc.recv(2048)
+                while len(puff) < requested_length:
+                    puff += soc.recv(2048)
+                print("block received:", puff, file=sourceFile)
+                messages += puff
                 print("after req", messages, file = sourceFile)
-                messages = check_message(information_bucket, messages, pieces, sourceFile)
 
 def check_message(information_bucket, message, pieces, sourceFile):
     length = unpack(information_bucket.message_format, message[0:4])
