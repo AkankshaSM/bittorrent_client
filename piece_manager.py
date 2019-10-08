@@ -6,13 +6,15 @@ class piece_manager:
         self.torrent = torrent_reader
 
     # While calling the function, pass sourceFile for debugging purpose
-    def write_piece_on_disk(self, sourceFile):
+    def write_piece_on_disk(self, data, index, sourceFile):
         for file in self.files:
             path_file = file["path"]
             file_offset = file["fileOffset"]
             piece_offset = file["pieceOffset"]
             length = file["length"]
-
+            piece_id = file["id_piece"]
+            if piece_id != index:
+                continue
             try:
                 f = open(path_file, 'r+b')  # Already existing file
             except IOError:
@@ -20,12 +22,11 @@ class piece_manager:
             except Exception:
                 print("Cannot write to file", file=sourceFile)
                 return
-
             f.seek(file_offset)
-            f.write(self.raw_data[piece_offset:piece_offset + length])
+            f.write(data[piece_offset:piece_offset + length])
             f.close()
 
-    def _load_files(self):
+    def load_files(self):
         self.files = []
         piece_offset = 0
         piece_size_used = 0

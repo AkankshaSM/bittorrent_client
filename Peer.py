@@ -1,7 +1,7 @@
 from peer_info import *
 from struct import pack, unpack
 from piece_manager import *
-import hashlib
+from hashlib import sha1
 
 bitfield_format = ">LB"
 CHOKE = 0
@@ -103,13 +103,19 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[], torrent_reader):
                     print("block received:", puff, file=sourceFile)
                     messages += puff
                     print("after req", messages, file = sourceFile)
-            print("Length of piece:", len(raw_pieces[rarest_piece.piece_id]))
-            piece_hash = hashlib.sha1(raw_pieces[rarest_piece.piece_id]).digest()
-            print("Received piece hash:", piece_hash, file=sourceFile)
-            print("Actual hash:", rarest_piece.piece_hash, file=sourceFile)
-            print("Equal::", piece_hash == rarest_piece.piece_hash, file=sourceFile)
-
-
+                piece_hash = sha1(raw_pieces[rarest_piece.piece_id]).digest()
+                print("Received piece hash:", piece_hash, file=sourceFile)
+                print("Actual hash:", rarest_piece.piece_hash, file=sourceFile)
+                print("Equal::", piece_hash == rarest_piece.piece_hash, file=sourceFile)
+                if piece_hash == rarest_piece.piece_hash:
+                    # Writing one entire piece at a time
+                    print("Ya, ill save it", file=sourceFile)
+                    #a.write_piece_on_disk(raw_pieces[rarest_piece.piece_id], rarest_piece.piece_id, sourceFile)
+                else:
+                    print("Error while writing to file", file=sourceFile)
+            else:
+                print("No piece remaining to be downloaded", file=sourceFile)
+                break
 
 
 def check_message(information_bucket, message, pieces, raw_pieces, sourceFile):

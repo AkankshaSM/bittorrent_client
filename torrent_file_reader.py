@@ -32,6 +32,7 @@ class torrent_file_reader:
         self.piece_length = int()  # compulsory
         self.tot_length = int()  # compulsory
         self.file_names = []  # [Path, length, Path, length, Path length]
+        self.torrent_file = {}
 
     def read_info(self, filename):
         self.filename = filename
@@ -72,13 +73,15 @@ class torrent_file_reader:
         except Exception as e:
             print(e)
 
-        try:
-            self.tot_length = file_info['info']['length']
-        except Exception as e:
-            print(e)
-            self.tot_length = 0
+        if 'files' in file_info['info']:
             for orderedDict in file_info['info']['files']:
-                self.tot_length = self.tot_length + orderedDict['length']
+                self.tot_length += orderedDict['length']
+                self.file_names.extend([orderedDict['path'][0], orderedDict['length']])
+        else:
+            self.tot_length = file_info['info']['length']
+            self.file_names.extend([self.name, self.tot_length])
+        print("file_names::",self.file_names)
+
         self.num_pieces = int(ceil(self.tot_length / self.piece_length))
         print("tracker list: ", self.tracker_list, type(self.tracker_list))
         print("comment: ", self.comment, type(self.comment))
@@ -87,8 +90,6 @@ class torrent_file_reader:
         print("encoding: ", self.encoding, type(self.encoding))
         print("name: ", self.name, type(self.name))
         print("piece length: ", self.piece_length, type(self.piece_length))
-        print("piece hash: ", self.file_hash)
-        print("type piece hash: ", type(self.file_hash))
         print("Size: ", self.tot_length, type(self.tot_length))
         print("Number of Chunks: ", self.num_pieces, type(self.num_pieces))
         file.close()

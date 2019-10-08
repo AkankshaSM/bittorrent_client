@@ -20,22 +20,3 @@ class piece:
         self.block_list = []    # list size is the num_blocks in this piece
         self.torrent = torrent
 
-    def write_piece_on_disk(self):
-        for file in self.files:
-            path_file = file["path"]
-            file_offset = file["fileOffset"]
-            piece_offset = file["pieceOffset"]
-            length = file["length"]
-
-            try:
-                f = open(path_file, 'r+b')  # Already existing file
-            except IOError:
-                f = open(path_file, 'wb')  # New file
-            except Exception:
-                #logging.exception("Can't write to file")
-                print(e)
-                return
-
-            f.seek(file_offset)
-            f.write(self.raw_data[piece_offset:piece_offset + length])
-            f.close()
