@@ -1,3 +1,5 @@
+import os
+
 from bencode import bencode, bdecode
 from hashlib import sha1
 from datetime import datetime
@@ -29,6 +31,8 @@ class torrent_file_reader:
         self.name = ""  # compulsory
         self.piece_length = int()  # compulsory
         self.tot_length = int()  # compulsory
+        self.file_names = []  # [Path, length, Path, length, Path length]
+
     def read_info(self, filename):
         self.filename = filename
         file = open(filename, "rb")
@@ -83,6 +87,8 @@ class torrent_file_reader:
         print("encoding: ", self.encoding, type(self.encoding))
         print("name: ", self.name, type(self.name))
         print("piece length: ", self.piece_length, type(self.piece_length))
+        print("piece hash: ", self.file_hash)
+        print("type piece hash: ", type(self.file_hash))
         print("Size: ", self.tot_length, type(self.tot_length))
         print("Number of Chunks: ", self.num_pieces, type(self.num_pieces))
         file.close()

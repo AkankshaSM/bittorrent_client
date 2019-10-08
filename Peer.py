@@ -1,6 +1,7 @@
 from peer_info import *
 from struct import pack, unpack
 from piece_manager import *
+import hashlib
 
 bitfield_format = ">LB"
 CHOKE = 0
@@ -13,7 +14,7 @@ REQUEST = 6
 PIECES = 7
 CANCEL = 8
 PORT = 9
-
+piece = b''
 def make_handshake(information_bucket):
     # peer_id is already in bytes
     message = pack(information_bucket.handshake_format, information_bucket.pstrlen, information_bucket.pstr, information_bucket.reserved, information_bucket.info_hash, information_bucket.peer_id)
@@ -29,7 +30,7 @@ def check_handshake(information_bucket, message):
         print("in check_handshake", e)
         return 0
 
-def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
+def handshake(soc, info_hash, peer_id, num_pieces, pieces:[], torrent_reader):
     bad_chars = [';', ':', '!', '*', '?', '/', '\\', '>', '<', ')', '(', '=', '_', '-', '.', ' ']
     banana = str(soc)
     for i in bad_chars:
@@ -43,7 +44,6 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
     messages = soc.recv(2048)
     soc.send(alive)
     while not messages:
-        print("Not in one go", file=sourceFile)
         messages = soc.recv(2048)
     print("message received", messages, file=sourceFile)
     # initially handshake is received
@@ -68,7 +68,7 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
         while len(messages):
             messages = check_message(information_bucket, messages, pieces, sourceFile)
         if information_bucket.choke == 0:
-            a = piece_manager()
+            a = piece_manager(torrent_reader)
             rarest_piece = a.rarest_first(pieces, information_bucket.opponent_peer_id)
             if rarest_piece:
                 if rarest_piece.last_block_size == 0:
@@ -90,17 +90,23 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[]):
                     messages = check_message(information_bucket, messages, pieces, sourceFile)
                     begin += length
                     i -= 1
-                req = request_message(information_bucket, rarest_piece.piece_id, begin, rarest_piece.last_block_size)
-                soc.send(req)
-                requested_length = rarest_piece.last_block_size
-                print("Requesting...", req, file=sourceFile)
-                #messages = messages[:]
-                puff = soc.recv(2048)
-                while len(puff) < requested_length:
-                    puff += soc.recv(2048)
-                print("block received:", puff, file=sourceFile)
-                messages += puff
-                print("after req", messages, file = sourceFile)
+                if rarest_piece.last_block_size > 0:
+                    req = request_message(information_bucket, rarest_piece.piece_id, begin, rarest_piece.last_block_size)
+                    soc.send(req)
+                    requested_length = rarest_piece.last_block_size
+                    print("Requesting...", req, file=sourceFile)
+                    #messages = messages[:]
+                    puff = soc.recv(2048)
+                    while len(puff) < requested_length:
+                        puff += soc.recv(2048)
+                    print("block received:", puff, file=sourceFile)
+                    messages += puff
+                    print("after req", messages, file = sourceFile)
+
+            piece_hash = hashlib.sha1(piece).digest()
+            print("Received piece hash:", piece_hash, file=sourceFile)
+            print("Actual hash:", rarest_piece.piece_hash, file=sourceFile)
+            print("Equal::", piece_hash == rarest_piece.piece_hash, file=sourceFile)
 
 def check_message(information_bucket, message, pieces, sourceFile):
     length = unpack(information_bucket.message_format, message[0:4])
@@ -128,7 +134,7 @@ def check_message(information_bucket, message, pieces, sourceFile):
             information_bucket.interested = 0
             print("Length = ", length + 1, "message cut", message, "ID", ID, "interested set", information_bucket.interested, file = sourceFile)
         elif ID == HAVE:
-            index = unpack(information_bucket.have_format, message[0:4])
+            index = unpack(information_bucket.have_format, message[0:length])
             index = index[0]
             pieces[index].frequency += 1
             pieces[index].peer_id_list.append(information_bucket.opponent_peer_id)
@@ -154,10 +160,13 @@ def check_message(information_bucket, message, pieces, sourceFile):
         elif ID == REQUEST:
             information_bucket.interested = 1
         elif ID == PIECES:
+            global piece
             index, begin = unpack(information_bucket.pieces_format, message[0:8])
             message = message[8:]
             data = message[0:length - 8]
+            piece += data
             message = message[length - 8:]
+
             print("Length:", length - 8, "index ", index, "begin ", begin, "data:", data, file=sourceFile)
             print("remaining message::", message, file = sourceFile)
         elif ID == CANCEL:
