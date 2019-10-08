@@ -4,66 +4,7 @@ from piece import *
 class piece_manager:
     def __init__(self, torrent_reader):
         self.torrent = torrent_reader
-
-    # While calling the function, pass sourceFile for debugging purpose
-    def write_piece_on_disk(self, data, index, sourceFile):
-        for file in self.files:
-            path_file = file["path"]
-            file_offset = file["fileOffset"]
-            piece_offset = file["pieceOffset"]
-            length = file["length"]
-            piece_id = file["id_piece"]
-            if piece_id != index:
-                continue
-            try:
-                f = open(path_file, 'r+b')  # Already existing file
-            except IOError:
-                f = open(path_file, 'wb')  # New file
-            except Exception:
-                print("Cannot write to file", file=sourceFile)
-                return
-            f.seek(file_offset)
-            f.write(data[piece_offset:piece_offset + length])
-            f.close()
-
-    def load_files(self):
         self.files = []
-        piece_offset = 0
-        piece_size_used = 0
-        for f in range(len(self.torrent.file_names)):
-            if f % 2 != 0:
-                continue
-            current_size_file = self.torrent.file_names[f + 1]
-            file_offset = 0
-            while current_size_file > 0:
-                id_piece = int(piece_offset / self.torrent.piece_length)
-                piece_size = self.pieces[id_piece].piece_size - piece_size_used
-                if current_size_file - piece_size < 0:
-                    file = {"length": current_size_file,
-                            "idPiece": id_piece,
-                            "fileOffset": file_offset,
-                            "pieceOffset": piece_size_used,
-                            "path": self.torrent.file_names[f]
-                            }
-                    piece_offset += current_size_file
-                    file_offset += current_size_file
-                    piece_size_used += current_size_file
-                    current_size_file = 0
-
-                else:
-                    current_size_file -= piece_size
-                    file = {"length": piece_size,
-                            "idPiece": id_piece,
-                            "fileOffset": file_offset,
-                            "pieceOffset": piece_size_used,
-                            "path": self.torrent.file_names[f]
-                            }
-                    piece_offset += piece_size
-                    file_offset += piece_size
-                    piece_size_used = 0
-
-                self.files.append(file)
-        return self.files
 
     def make_pieces(self, torrent_file):
         self.pieces = []
@@ -86,3 +27,66 @@ class piece_manager:
                     return piece
             del freq_list[0]
         return None
+
+    def load_files(self):
+        piece_offset = 0
+        piece_size_used = 0
+        length = len(self.torrent.file_names)
+        for f in range(length):
+            if f % 2 != 0:
+                continue
+            current_size_file = self.torrent.file_names[f + 1]
+            file_offset = 0
+            while current_size_file > 0:
+                id_piece = int(piece_offset / self.torrent.piece_length)
+                piece_size = self.pieces[id_piece].piece_size - piece_size_used
+                if current_size_file - piece_size < 0:
+                    file = {"length": current_size_file,
+                            "idPiece": id_piece,
+                            "fileOffset": file_offset,
+                            "pieceOffset": piece_size_used,
+                            "path": self.torrent.file_names[f]
+                            }
+                    piece_offset += current_size_file
+                    file_offset += current_size_file
+                    piece_size_used += current_size_file
+                    current_size_file = 0
+                else:
+                    current_size_file -= piece_size
+                    file = {"length": piece_size,
+                            "idPiece": id_piece,
+                            "fileOffset": file_offset,
+                            "pieceOffset": piece_size_used,
+                            "path": self.torrent.file_names[f]
+                            }
+                    piece_offset += piece_size
+                    file_offset += piece_size
+                    piece_size_used = 0
+                self.files.append(file)
+        return self.files
+
+    # While calling the function, pass sourceFile for debugging purpose
+    def write_piece_on_disk(self, data, index, sourceFile):
+        print("Saving...", file=sourceFile)
+        for file in self.files:
+            path_file = file["path"]
+            file_offset = file["fileOffset"]
+            piece_offset = file["pieceOffset"]
+            length = file["length"]
+            piece_id = file["id_piece"]
+            if piece_id != index:
+                continue
+            try:
+                print("File created!", file=sourceFile)
+                f = open(path_file, 'r+b')  # Already existing file
+            except IOError:
+                print("opend for writing!", file=sourceFile)
+                f = open(path_file, 'wb')  # New file
+            except Exception:
+                print("Cannot write to file", file=sourceFile)
+                return
+            f.seek(file_offset)
+            f.write(data[piece_offset:piece_offset + length])
+            f.close()
+
+

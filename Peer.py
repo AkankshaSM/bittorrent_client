@@ -110,7 +110,7 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[], torrent_reader):
                 if piece_hash == rarest_piece.piece_hash:
                     # Writing one entire piece at a time
                     print("Ya, ill save it", file=sourceFile)
-                    #a.write_piece_on_disk(raw_pieces[rarest_piece.piece_id], rarest_piece.piece_id, sourceFile)
+                    a.write_piece_on_disk(raw_pieces[rarest_piece.piece_id], rarest_piece.piece_id, sourceFile)
                 else:
                     print("Error while writing to file", file=sourceFile)
             else:
@@ -125,7 +125,7 @@ def check_message(information_bucket, message, pieces, raw_pieces, sourceFile):
     if length == 0:
         # keep-alive message
         print("Keep-Alive message received", file=sourceFile)
-        return message
+        return message, pieces
     else:   #else length != 0
         ID = unpack(information_bucket.ID_format, message[0:1])
         ID = ID[0]

@@ -64,8 +64,8 @@ def start(This_torrent):
     peer_list.extend(conn.start(torrent_reader, event, This_torrent))
     p = piece_manager(torrent_reader)
     pieces = p.make_pieces(torrent_reader)
-    files = p.load_files()
-    start_download(peer_list, files, pieces, This_torrent)
+    p.load_files()
+    start_download(peer_list, pieces, This_torrent)
 
 def get_torrent_file():
     #open browser and select file
@@ -139,7 +139,7 @@ def deselect_all_torrent():
     #deselect all selected torrent
     pass
 
-def start_download(peer_list, files, pieces, This_torrent):
+def start_download(peer_list, pieces, This_torrent):
     #resume selected torrent downloading file
     peer = peerManager(peer_list, peer_id, pieces, This_torrent, torrent_reader)
 

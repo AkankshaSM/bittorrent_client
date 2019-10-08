@@ -7,10 +7,11 @@ class piece:
     def __init__(self, piece_id, torrent):
         self.piece_id: int = piece_id
         #change for last piece
+        self.piece_size: int = torrent.piece_length
+        # self.piece_size will be replaced
         if(piece_id == torrent.num_pieces - 1):
-            self.piece_size = torrent.tot_length % torrent.piece_length
-        else:
-            self.piece_size: int = torrent.piece_length
+            if(torrent.tot_length % torrent.piece_length != 0):
+                self.piece_size = torrent.tot_length % torrent.piece_length
         self.piece_hash: bytes = torrent.file_hash[20 * piece_id:20 + 20 * piece_id]
         self.num_blocks: int = int(ceil(self.piece_size / piece.block_size))
         self.last_block_size = self.piece_size % piece.block_size
