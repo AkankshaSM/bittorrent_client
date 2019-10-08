@@ -14,7 +14,7 @@ REQUEST = 6
 PIECES = 7
 CANCEL = 8
 PORT = 9
-piece = b''
+
 def make_handshake(information_bucket):
     # peer_id is already in bytes
     message = pack(information_bucket.handshake_format, information_bucket.pstrlen, information_bucket.pstr, information_bucket.reserved, information_bucket.info_hash, information_bucket.peer_id)
@@ -36,6 +36,7 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[], torrent_reader):
     for i in bad_chars:
         banana = banana.replace(i, '')
     sourceFile = open(banana + ".txt", 'a')
+    raw_pieces = [b''] * num_pieces
     information_bucket = peer_info(info_hash, peer_id, num_pieces)
     handshake = make_handshake(information_bucket)
     alive = keep_alive()
@@ -59,14 +60,14 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[], torrent_reader):
     print("message received 2", messages, file=sourceFile)
     # Draining out messages
     while len(messages):
-        messages = check_message(information_bucket, messages, pieces, sourceFile)
+        messages, raw_pieces = check_message(information_bucket, messages, pieces, raw_pieces, sourceFile)
     if information_bucket.choke == 0:
         in_f = interested(information_bucket)
         soc.send(in_f)
     while True:
         # Draining out messages
         while len(messages):
-            messages = check_message(information_bucket, messages, pieces, sourceFile)
+            messages, raw_pieces = check_message(information_bucket, messages, pieces, raw_pieces, sourceFile)
         if information_bucket.choke == 0:
             a = piece_manager(torrent_reader)
             rarest_piece = a.rarest_first(pieces, information_bucket.opponent_peer_id)
@@ -87,7 +88,7 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[], torrent_reader):
                         puff += soc.recv(2048)
                     print("block received:", puff, file=sourceFile)
                     messages += puff
-                    messages = check_message(information_bucket, messages, pieces, sourceFile)
+                    messages, raw_pieces = check_message(information_bucket, messages, pieces, raw_pieces, sourceFile)
                     begin += length
                     i -= 1
                 if rarest_piece.last_block_size > 0:
@@ -102,13 +103,16 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[], torrent_reader):
                     print("block received:", puff, file=sourceFile)
                     messages += puff
                     print("after req", messages, file = sourceFile)
-
-            piece_hash = hashlib.sha1(piece).digest()
+            print("Length of piece:", len(raw_pieces[rarest_piece.piece_id]))
+            piece_hash = hashlib.sha1(raw_pieces[rarest_piece.piece_id]).digest()
             print("Received piece hash:", piece_hash, file=sourceFile)
             print("Actual hash:", rarest_piece.piece_hash, file=sourceFile)
             print("Equal::", piece_hash == rarest_piece.piece_hash, file=sourceFile)
 
-def check_message(information_bucket, message, pieces, sourceFile):
+
+
+
+def check_message(information_bucket, message, pieces, raw_pieces, sourceFile):
     length = unpack(information_bucket.message_format, message[0:4])
     length = length[0]
     message = message[4:]
@@ -160,20 +164,18 @@ def check_message(information_bucket, message, pieces, sourceFile):
         elif ID == REQUEST:
             information_bucket.interested = 1
         elif ID == PIECES:
-            global piece
             index, begin = unpack(information_bucket.pieces_format, message[0:8])
             message = message[8:]
             data = message[0:length - 8]
-            piece += data
+            raw_pieces[index] += data
             message = message[length - 8:]
-
             print("Length:", length - 8, "index ", index, "begin ", begin, "data:", data, file=sourceFile)
             print("remaining message::", message, file = sourceFile)
         elif ID == CANCEL:
             information_bucket.interested = 1
         elif ID == PORT:
             information_bucket.interested = 1
-    return message
+    return message, raw_pieces
 
     '''
     try:

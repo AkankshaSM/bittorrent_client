@@ -2,17 +2,11 @@ piece = b''
 
 
 def ok():
-    global piece
-    check(b'aa')
-    check(b'bb')
-    print(piece)
-    check(b'cc')
-    print(piece)
-    piece = b''
-    check(b'dd')
-    print(piece)
+    a = 2
+    print(a)
+    check(a)
+    print(a)
 def check(a):
-    global piece
-    piece += a
+    a = 3
 
 ok()
