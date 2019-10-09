@@ -1,7 +1,7 @@
 from piece import *
 
 #call make_pieces before calling _load_files
-class piece_manager:
+class global_piece_manager:
     def __init__(self, torrent_reader):
         self.torrent = torrent_reader
         self.files = []
@@ -11,22 +11,6 @@ class piece_manager:
         for i in range(torrent_file.num_pieces):
             self.pieces.append(piece(i, torrent_file))
         return self.pieces
-
-    def rarest_first(self, pieces, peer_id):
-        freq_list = []
-        #min_freq = 500
-        for piece in pieces:
-            if piece.frequency != 0:
-                freq_list.append(piece.frequency)
-        freq_list.sort()
-        while len(freq_list):
-            min_freq = freq_list[0]
-            for piece in pieces:
-                if piece.frequency == min_freq and piece.status == NOT_REQUESTED and peer_id in piece.peer_id_list:
-                    piece.status = DOWNLOADING
-                    return piece
-            del freq_list[0]
-        return None
 
     def load_files(self):
         piece_offset = 0
@@ -68,12 +52,13 @@ class piece_manager:
     # While calling the function, pass sourceFile for debugging purpose
     def write_piece_on_disk(self, data, index, sourceFile):
         print("Saving...", file=sourceFile)
-        for file in self.files:
-            path_file = file["path"]
-            file_offset = file["fileOffset"]
-            piece_offset = file["pieceOffset"]
-            length = file["length"]
-            piece_id = file["id_piece"]
+        print("Self.files = ", self.files, file=sourceFile)
+        for File in self.files:
+            path_file = File["path"]
+            file_offset = File["fileOffset"]
+            piece_offset = File["pieceOffset"]
+            length = File["length"]
+            piece_id = File["idPiece"]
             if piece_id != index:
                 continue
             try:
@@ -90,3 +75,22 @@ class piece_manager:
             f.close()
 
 
+class piece_manager:
+    def __init__(self, torrent_reader):
+        self.torrent = torrent_reader
+
+    def rarest_first(self, pieces, peer_id):
+        freq_list = []
+        #min_freq = 500
+        for piece in pieces:
+            if piece.frequency != 0:
+                freq_list.append(piece.frequency)
+        freq_list.sort()
+        while len(freq_list):
+            min_freq = freq_list[0]
+            for piece in pieces:
+                if piece.frequency == min_freq and piece.status == NOT_REQUESTED and peer_id in piece.peer_id_list:
+                    piece.status = DOWNLOADING
+                    return piece
+            del freq_list[0]
+        return None

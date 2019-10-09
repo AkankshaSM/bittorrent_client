@@ -1,7 +1,7 @@
 from torrent_file_reader import *
 from connection import connection
 from peerManager import *
-from piece_manager import *
+from piece_manager import global_piece_manager
 try:
     from tkinter import messagebox, Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH, messagebox, HORIZONTAL
     from progressbar import ProgressBar
@@ -62,10 +62,12 @@ def start(This_torrent):
     conn = connection(peer_id)
     event = "started"
     peer_list.extend(conn.start(torrent_reader, event, This_torrent))
-    p = piece_manager(torrent_reader)
-    pieces = p.make_pieces(torrent_reader)
-    p.load_files()
-    start_download(peer_list, pieces, This_torrent)
+    piece_bunch = global_piece_manager(torrent_reader)
+    pieces = piece_bunch.make_pieces(torrent_reader)
+    print("Made piecs")
+    piece_bunch.load_files()
+    print("Loaded file")
+    start_download(peer_list, piece_bunch, pieces, This_torrent)
 
 def get_torrent_file():
     #open browser and select file
@@ -139,9 +141,9 @@ def deselect_all_torrent():
     #deselect all selected torrent
     pass
 
-def start_download(peer_list, pieces, This_torrent):
+def start_download(peer_list, piece_bunch, pieces, This_torrent):
     #resume selected torrent downloading file
-    peer = peerManager(peer_list, peer_id, pieces, This_torrent, torrent_reader)
+    peer = peerManager(peer_list, peer_id, piece_bunch, pieces, This_torrent, torrent_reader)
 
 
 def stop_download():

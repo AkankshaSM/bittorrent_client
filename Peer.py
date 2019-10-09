@@ -1,6 +1,6 @@
 from peer_info import *
 from struct import pack, unpack
-from piece_manager import *
+from piece_manager import piece_manager
 from hashlib import sha1
 
 bitfield_format = ">LB"
@@ -30,7 +30,7 @@ def check_handshake(information_bucket, message):
         print("in check_handshake", e)
         return 0
 
-def handshake(soc, info_hash, peer_id, num_pieces, pieces:[], torrent_reader):
+def handshake(soc, info_hash, peer_id, num_pieces, piece_bunch, pieces:[], torrent_reader):
     bad_chars = [';', ':', '!', '*', '?', '/', '\\', '>', '<', ')', '(', '=', '_', '-', '.', ' ']
     banana = str(soc)
     for i in bad_chars:
@@ -110,7 +110,8 @@ def handshake(soc, info_hash, peer_id, num_pieces, pieces:[], torrent_reader):
                 if piece_hash == rarest_piece.piece_hash:
                     # Writing one entire piece at a time
                     print("Ya, ill save it", file=sourceFile)
-                    a.write_piece_on_disk(raw_pieces[rarest_piece.piece_id], rarest_piece.piece_id, sourceFile)
+                    # Piece bunch is an object which has global piece data and file division data
+                    piece_bunch.write_piece_on_disk(raw_pieces[rarest_piece.piece_id], rarest_piece.piece_id, sourceFile)
                 else:
                     print("Error while writing to file", file=sourceFile)
             else:
