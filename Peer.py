@@ -15,6 +15,10 @@ PIECES = 7
 CANCEL = 8
 PORT = 9
 
+NOT_REQUESTED = 0
+DOWNLOADING = 1
+DOWNLOADED = 2
+
 def make_handshake(information_bucket):
     # peer_id is already in bytes
     message = pack(information_bucket.handshake_format, information_bucket.pstrlen, information_bucket.pstr, information_bucket.reserved, information_bucket.info_hash, information_bucket.peer_id)
@@ -30,7 +34,7 @@ def check_handshake(information_bucket, message):
         print("in check_handshake", e)
         return 0
 
-def handshake(soc, info_hash, peer_id, num_pieces, piece_bunch, pieces:[], torrent_reader):
+def handshake(soc, info_hash, peer_id, num_pieces, piece_bunch, pieces:[], progress, torrent_reader):
     bad_chars = [';', ':', '!', '*', '?', '/', '\\', '>', '<', ')', '(', '=', '_', '-', '.', ' ']
     banana = str(soc)
     for i in bad_chars:
@@ -45,7 +49,10 @@ def handshake(soc, info_hash, peer_id, num_pieces, piece_bunch, pieces:[], torre
     messages = soc.recv(2048)
     soc.send(alive)
     while not messages:
-        messages = soc.recv(2048)
+        try:
+            messages = soc.recv(2048)
+        except Exception as e:
+            pass
     print("message received", messages, file=sourceFile)
     # initially handshake is received
     information_bucket.handshake_done = check_handshake(information_bucket, messages[0:68])
@@ -58,7 +65,7 @@ def handshake(soc, info_hash, peer_id, num_pieces, piece_bunch, pieces:[], torre
     messages += soc.recv(2048)
     soc.send(alive)
     print("message received 2", messages, file=sourceFile)
-    # Draining out messages
+    # Draining out messages 
     while len(messages):
         messages, raw_pieces = check_message(information_bucket, messages, pieces, raw_pieces, sourceFile)
     if information_bucket.choke == 0:
@@ -84,9 +91,13 @@ def handshake(soc, info_hash, peer_id, num_pieces, piece_bunch, pieces:[], torre
                     soc.send(req)
                     print("Requesting...", req, file=sourceFile)
                     puff = soc.recv(2048)
+                    # If peer gives nothing... break
+                    if(len(puff) == 0):
+                        print("no reply", file=sourceFile)
+                        break
                     while len(puff) < requested_length:
                         puff += soc.recv(2048)
-                    print("block received:", puff, file=sourceFile)
+                    #print("block received:", puff, file=sourceFile)
                     messages += puff
                     messages, raw_pieces = check_message(information_bucket, messages, pieces, raw_pieces, sourceFile)
                     begin += length
@@ -98,9 +109,13 @@ def handshake(soc, info_hash, peer_id, num_pieces, piece_bunch, pieces:[], torre
                     print("Requesting...", req, file=sourceFile)
                     #messages = messages[:]
                     puff = soc.recv(2048)
+                    # If peer gives nothing... break
+                    if (len(puff) == 0):
+                        print("no reply", file=sourceFile)
+                        break
                     while len(puff) < requested_length:
                         puff += soc.recv(2048)
-                    print("block received:", puff, file=sourceFile)
+                    #print("block received:", puff, file=sourceFile)
                     messages += puff
                     print("after req", messages, file = sourceFile)
                 piece_hash = sha1(raw_pieces[rarest_piece.piece_id]).digest()
@@ -112,7 +127,15 @@ def handshake(soc, info_hash, peer_id, num_pieces, piece_bunch, pieces:[], torre
                     print("Ya, ill save it", file=sourceFile)
                     # Piece bunch is an object which has global piece data and file division data
                     piece_bunch.write_piece_on_disk(raw_pieces[rarest_piece.piece_id], rarest_piece.piece_id, sourceFile)
+                    # Erasing piece from buffer
+                    raw_pieces[rarest_piece.piece_id] = b''
+                    rarest_piece.status = DOWNLOADED
+                    n = progress.get()
+                    n += 1
+                    progress.set(n)
+                    print("Progress Made")
                 else:
+                    rarest_piece.status = NOT_REQUESTED
                     print("Error while writing to file", file=sourceFile)
             else:
                 print("No piece remaining to be downloaded", file=sourceFile)
@@ -160,6 +183,14 @@ def check_message(information_bucket, message, pieces, raw_pieces, sourceFile):
                 while i < length:
                     if bitfield[i] > 0:
                         bits = bin(bitfield[i])[2:]
+                        # bin() ignores 0 in MSB
+                        if (len(bits) < 8):
+                            bit_len = len(bits)
+                            bit = ''
+                            while (bit_len < 8):
+                                bit += '0'
+                                bit_len += 1
+                            bits = bit + bits
                         j = 0
                         for j in range(8):
                             if bits[j] == '1':
@@ -176,8 +207,7 @@ def check_message(information_bucket, message, pieces, raw_pieces, sourceFile):
             data = message[0:length - 8]
             raw_pieces[index] += data
             message = message[length - 8:]
-            print("Length:", length - 8, "index ", index, "begin ", begin, "data:", data, file=sourceFile)
-            print("remaining message::", message, file = sourceFile)
+            print("Length:", length - 8, "index ", index, "begin ", begin, file=sourceFile)
         elif ID == CANCEL:
             information_bucket.interested = 1
         elif ID == PORT:

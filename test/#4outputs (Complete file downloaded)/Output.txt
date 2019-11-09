@@ -1,0 +1,24 @@
+S:\Anaconda\envs\bittorrentClient\python.exe S:/akanksha/bitTorrentClient/bittorrent.py
+'created by'
+'encoding'
+file_names:: ['ubuntu-19.04-desktop-amd64.iso', 2097152000]
+tracker list:  ['http://torrent.ubuntu.com:6969/announce', 'http://ipv6.torrent.ubuntu.com:6969/announce'] <class 'list'>
+comment:  Ubuntu CD releases.ubuntu.com <class 'str'>
+created by:   <class 'str'>
+creation date:  April 18, 2019 10:38AM <class 'str'>
+encoding:   <class 'str'>
+name:  ubuntu-19.04-desktop-amd64.iso <class 'str'>
+piece length:  524288 <class 'int'>
+Size:  2097152000 <class 'int'>
+Number of Chunks:  4000 <class 'int'>
+C:/Users/Sameeksha/Desktop/New_folder
+path: C:/Users/Sameeksha/Desktop/New_folder/ubuntu-19.04-desktop-amd64.iso
+path: 2097152000
+Transaction_id:  14
+in tracker const
+http://torrent.ubuntu.com:6969/announce?info_hash=%D5%40%FCH%EB%12%F2%831c%EE%D6B%1DD%9D%D8%F1%CE%1F&peer_id=%99%1F%2B%5C%CDz8ki%A9%13c%81%B4%FDw%15%9A%A0%14&port=55692&uploaded=0&downloaded=0&left=100&event=started&compact=1
+['109.195.147.181', 51413, '1.87.210.5', 16882, '155.185.5.24', 51413, '188.219.129.28', 65501, '51.174.198.198', 45123, '31.211.102.129', 63947, '213.152.162.170', 26449, '78.199.53.237', 56469, '188.165.247.208', 49161, '91.189.95.21', 6940, '151.51.83.66', 60236, '51.15.178.161', 51180, '93.218.252.80', 49732, '213.188.235.229', 51413, '82.197.213.132', 32767, '58.168.42.249', 51413, '50.224.157.174', 6881, '195.228.117.246', 65534, '2.37.249.106', 51413, '86.81.135.92', 51413, '77.21.94.215', 51413, '107.223.199.65', 51413, '144.76.36.198', 51413, '91.132.136.210', 50764, '193.234.230.197', 54862, '82.69.3.134', 41115, '185.149.90.74', 51099, '77.198.125.79', 32732, '87.154.213.205', 49510, '188.255.82.190', 16881, '74.101.125.173', 9479, '188.232.120.200', 64626, '134.19.179.187', 49244, '96.42.56.33', 51413, '58.168.42.249', 51413, '37.35.125.19', 51413, '217.24.231.44', 51414, '85.1.45.137', 16880, '62.165.30.179', 51413, '99.87.234.203', 49999, '46.7.45.100', 51413, '77.117.97.4', 51413, '189.186.217.40', 51413, '217.79.178.198', 51413, '102.132.245.16', 7000, '185.21.216.165', 15151, '185.21.217.29', 56255, '78.55.226.215', 51413, '148.251.127.37', 32860, '2.238.5.9', 65533]
+http://ipv6.torrent.ubuntu.com:6969/announce?info_hash=%D5%40%FCH%EB%12%F2%831c%EE%D6B%1DD%9D%D8%F1%CE%1F&peer_id=%99%1F%2B%5C%CDz8ki%A9%13c%81%B4%FDw%15%9A%A0%14&port=55692&uploaded=0&downloaded=0&left=100&event=started&compact=1
+<urlopen error [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond>
+Made piecs
+Loaded file

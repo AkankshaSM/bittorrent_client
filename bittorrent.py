@@ -3,8 +3,8 @@ from connection import connection
 from peerManager import *
 from piece_manager import global_piece_manager
 try:
-    from tkinter import messagebox, Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH, messagebox, HORIZONTAL
-    from progressbar import ProgressBar
+    from tkinter import messagebox, Toplevel, Tk, Frame, Menu, Button, LEFT, TOP, RIGHT, Y, X, Label, filedialog, RIDGE, BOTH, messagebox, HORIZONTAL, IntVar
+    from tkinter.ttk import Progressbar
     from hashlib import sha1
     from time import time
     #from PyQt5.QtWidgets import QMessageBox
@@ -58,33 +58,39 @@ def display():
     pass
 
 
-def start(This_torrent):
+def start(progress):
     conn = connection(peer_id)
     event = "started"
-    peer_list.extend(conn.start(torrent_reader, event, This_torrent))
+    peer_list.extend(conn.start(torrent_reader, event))
     piece_bunch = global_piece_manager(torrent_reader)
     pieces = piece_bunch.make_pieces(torrent_reader)
     print("Made piecs")
     piece_bunch.load_files()
     print("Loaded file")
-    start_download(peer_list, piece_bunch, pieces, This_torrent)
+    start_download(peer_list, piece_bunch, pieces, progress)
 
 def get_torrent_file():
+    global all
     #open browser and select file
     window.filename = filedialog.askopenfilename(initialdir="/", title="Select a .torrent file to open", filetypes=(("Torrent files", "*.torrent"), ("all files", "*.*")))
     if window.filename == "" :
         return
     try:
         torrent_reader.read_info(window.filename)
-        try:
-            torrent[torrent_reader.name] = ProgressBar(range(100))
-        except Exception as e:
-            print(e)
-        label1 = Label(window, text=window.filename, font="Times 12").place(x=100, y=50)
         #open save to folder
         window.savePath = filedialog.askdirectory(title="Choose where to download " + torrent_reader.name + " to:")
         if window.savePath == "" :
             return
+        all.set(1)
+        label1 = Label(window, text=torrent_reader.name, font="Times 12").place(x=100, y=50)
+        progress = IntVar()
+        try:
+            torrent[torrent_reader.name] = Progressbar(window, orient=HORIZONTAL, length=200, variable=progress, mode='determinate')
+            # Pack progressbar in window
+            torrent[torrent_reader.name].pack()
+            torrent[torrent_reader.name]["maximum"] = torrent_reader.num_pieces
+        except Exception as e:
+            print(e)
         print(window.savePath)
         try:
             for i in range(len(torrent_reader.file_names)):
@@ -111,7 +117,7 @@ def get_torrent_file():
         except Exception as e:
             print("error", e)
         try:
-            start(torrent[torrent_reader.name])
+            start(progress)
         except Exception as e:
             print("helloooooooo")
             print(e)
@@ -141,9 +147,9 @@ def deselect_all_torrent():
     #deselect all selected torrent
     pass
 
-def start_download(peer_list, piece_bunch, pieces, This_torrent):
+def start_download(peer_list, piece_bunch, pieces, progress):
     #resume selected torrent downloading file
-    peer = peerManager(peer_list, peer_id, piece_bunch, pieces, This_torrent, torrent_reader)
+    peer = peerManager(peer_list, peer_id, piece_bunch, pieces, progress, torrent_reader)
 
 
 def stop_download():
@@ -176,7 +182,7 @@ def about():
 
 window = Tk()
 window.title("Bittorrent Client")
-window_size =[500, 550]
+window_size =[600, 550]
 window.geometry(str(window_size[0]) + 'x' + str(window_size[1]))
 window.minsize(width = window_size[0], height = window_size[1])
 window.maxsize(width = window_size[0], height = window_size[1])
@@ -237,7 +243,8 @@ stop_button.pack(side = LEFT)
 window.grid_columnconfigure(1, weight = 1)
 
 #create frame_details
-all = 0
+all = IntVar()
+all.set(0)
 downloading = 0
 completed = 0
 active = 0
@@ -247,7 +254,7 @@ frame_details = Frame(window)
 frame_details.pack(fill = Y, side = LEFT)
 frame_details.bind("<Button>", get_torrent_file)
 frame_details.configure(background = "white")
-All = Button(frame_details, text = "All: " + str(all), command = display_all, relief = RIDGE, bg = "white", bd = 0)
+All = Button(frame_details, text = "All: " + str(all.get()), command = display_all, relief = RIDGE, bg = "white", bd = 0)
 All.pack(fill = BOTH,side = TOP)
 Downloading = Button(frame_details, text = "Downloading: " + str(downloading), command = display_downloading, relief = RIDGE, bg = "white", bd = 0)
 Downloading.pack(fill = BOTH, side = TOP)

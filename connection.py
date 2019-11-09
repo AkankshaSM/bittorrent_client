@@ -9,7 +9,7 @@ class connection:
         self.peer_id = peer_id
         self.peer_list = []
     #Later use uploaded and downloaded variables from peer.py
-    def start(self, torrent_reader, event, torrent, uploaded = 0, downloaded = 0) -> list:
+    def start(self, torrent_reader, event, uploaded = 0, downloaded = 0) -> list:
         self.port = 55692     #RANGE IS 6881 TO 6889
         self.left = 100
         self.uploaded = uploaded

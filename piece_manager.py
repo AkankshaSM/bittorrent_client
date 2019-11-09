@@ -54,13 +54,14 @@ class global_piece_manager:
         print("Saving...", file=sourceFile)
         print("Self.files = ", self.files, file=sourceFile)
         for File in self.files:
+            piece_id = File["idPiece"]
+            if piece_id != index:
+                continue
             path_file = File["path"]
             file_offset = File["fileOffset"]
             piece_offset = File["pieceOffset"]
             length = File["length"]
-            piece_id = File["idPiece"]
-            if piece_id != index:
-                continue
+
             try:
                 print("File created!", file=sourceFile)
                 f = open(path_file, 'r+b')  # Already existing file
